@@ -1,5 +1,6 @@
 # Vapsi — WhatsApp Revenue, Operations & Retention Co-Pilot for Pakistani SMBs
 
+> **Live Demo:** https://vapsi-karobar.netlify.app  
 > **AWSome Build Hackathon 1.0 (GIKI)** | Theme: **Karobar, Redefined.**  
 > **Target Tracks:** Track 01 (Orders & Operations), Track 02 (Customers), Track 03 (Growth)  
 > **Data Notice:** All products, orders, phone numbers, and customer profiles in this repository and demo are **100% synthetic (`[SYNTHETIC DATA]`)** — zero real personal information is used.

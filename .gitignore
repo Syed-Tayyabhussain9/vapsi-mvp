@@ -2,6 +2,10 @@
 .env
 .env.local
 
+# Netlify & Node
+.netlify/
+node_modules/
+
 # Python virtual environment & caches
 venv/
 .venv/
