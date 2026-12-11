@@ -75,14 +75,13 @@ class VapsiAWSService:
     """Unified cloud + fault-tolerant state and AI reasoning service."""
 
     def __init__(self) -> None:
-        self.region = os.getenv("AWS_DEFAULT_REGION", "ap-southeast-2").strip() or "ap-southeast-2"
+        self.region = (os.getenv("VAPSI_AWS_REGION") or os.getenv("AWS_DEFAULT_REGION") or "ap-southeast-2").strip() or "ap-southeast-2"
         self.table_name = os.getenv("DYNAMODB_TABLE_NAME", "VapsiEvents").strip() or "VapsiEvents"
         self.model_id = os.getenv("BEDROCK_MODEL_ID", "apac.amazon.nova-lite-v1:0").strip() or "apac.amazon.nova-lite-v1:0"
 
-        self.has_aws_keys = bool(
-            os.getenv("AWS_ACCESS_KEY_ID", "").strip()
-            and os.getenv("AWS_SECRET_ACCESS_KEY", "").strip()
-        )
+        access_key = (os.getenv("VAPSI_AWS_ACCESS_KEY_ID") or os.getenv("AWS_ACCESS_KEY_ID") or "").strip()
+        secret_key = (os.getenv("VAPSI_AWS_SECRET_ACCESS_KEY") or os.getenv("AWS_SECRET_ACCESS_KEY") or "").strip()
+        self.has_aws_keys = bool(access_key and secret_key)
 
         self.storage_mode = "local_fallback"
         self.ai_mode = "local_fallback"
@@ -100,9 +99,14 @@ class VapsiAWSService:
 
         if self.has_aws_keys:
             try:
-                ddb = boto3.resource("dynamodb", config=boto_cfg)
+                session = boto3.Session(
+                    aws_access_key_id=access_key,
+                    aws_secret_access_key=secret_key,
+                    region_name=self.region,
+                )
+                ddb = session.resource("dynamodb", config=boto_cfg)
                 self._ddb_table = ddb.Table(self.table_name)
-                self._bedrock = boto3.client("bedrock-runtime", config=boto_cfg)
+                self._bedrock = session.client("bedrock-runtime", config=boto_cfg)
                 self.ai_mode = "aws_bedrock"
             except Exception as exc:
                 self.last_aws_error = str(exc)
@@ -208,6 +212,7 @@ class VapsiAWSService:
                 staff_map: dict[str, dict] = {}
                 applicant_map: dict[str, dict] = {}
                 broadcasts: list[dict] = []
+                coach_entries: list[dict] = []
 
                 for raw in items:
                     pk = raw.get("pk", "")
@@ -219,6 +224,8 @@ class VapsiAWSService:
                         customer_map[sk] = clean
                     elif pk == "CONFIG" and sk == "GUARDRAILS":
                         state["guardrails"].update(clean)
+                    elif pk == "CONFIG" and sk == "PENDING_HANDOVER":
+                        state["pending_handover"] = clean if clean.get("active") else None
                     elif pk == "METRICS" and sk == "GLOBAL":
                         state["metrics"].update(clean)
                     elif pk == "ACTION":
@@ -234,6 +241,8 @@ class VapsiAWSService:
                         applicant_map[sk] = clean
                     elif pk == "BROADCAST":
                         broadcasts.append(clean)
+                    elif pk == "COACH":
+                        coach_entries.append(clean)
                     elif pk.startswith("CHAT#"):
                         cid = pk.split("#", 1)[1]
                         chats_loaded.setdefault(cid, []).append(clean)
@@ -253,6 +262,9 @@ class VapsiAWSService:
                 if broadcasts:
                     broadcasts.sort(key=lambda b: b.get("sent_at", ""), reverse=True)
                     state["team_broadcasts"] = broadcasts
+                if coach_entries:
+                    coach_entries.sort(key=lambda c: c.get("timestamp", ""), reverse=True)
+                    state["coach_history"] = coach_entries
                 if actions:
                     actions.sort(key=lambda a: a.get("created_at", ""), reverse=True)
                     state["actions"] = actions
@@ -321,6 +333,15 @@ class VapsiAWSService:
     def persist_broadcast(self, broadcast: dict[str, Any]) -> None:
         self._save_local()
         self._ddb_put("BROADCAST", broadcast["broadcast_id"], broadcast)
+
+    def persist_coach(self, entry: dict[str, Any]) -> None:
+        self._save_local()
+        self._ddb_put("COACH", f"{entry['timestamp']}_{entry['id']}", entry)
+
+    def persist_pending_handover(self, pending: dict[str, Any] | None) -> None:
+        self._save_local()
+        payload = {**pending, "active": True} if pending else {"active": False}
+        self._ddb_put("CONFIG", "PENDING_HANDOVER", payload)
 
     def reload_if_serverless(self) -> None:
         """Refresh state from DynamoDB on stateless serverless runtimes (e.g. Vercel)."""

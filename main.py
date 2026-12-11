@@ -685,7 +685,7 @@ def ask_training_coach(payload: CoachQuestionRequest):
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
     service.state.setdefault("coach_history", []).insert(0, entry)
-    service._save_local()
+    service.persist_coach(entry)
     return {"coach_entry": entry, "state": _serialize_state()}
 
 
@@ -702,7 +702,7 @@ def generate_team_handover(payload: HandoverRequest):
         "generated_at": datetime.now(timezone.utc).isoformat(),
     }
     service.state["pending_handover"] = pending
-    service._save_local()
+    service.persist_pending_handover(pending)
     return {"pending_handover": pending, "state": _serialize_state()}
 
 
@@ -722,6 +722,7 @@ def approve_team_handover(payload: HandoverApproveRequest):
     service.state["metrics"]["handovers_sent"] = service.state["metrics"].get("handovers_sent", 0) + 1
     service.state["metrics"]["time_saved_minutes"] = round(service.state["metrics"]["time_saved_minutes"] + 4.5, 1)
     service.persist_broadcast(broadcast)
+    service.persist_pending_handover(None)
     service.persist_metrics()
     _append_audit(
         action_id=broadcast["broadcast_id"],
