@@ -3,174 +3,225 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vapsi — WhatsApp Operations, Revenue & Retention Co-Pilot</title>
+  <title>Vapsi — AI Business Co-Pilot for Pakistani SMBs (Tracks 1–4)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
-    .wa-bg {
-      background-color: #0b141a;
-      background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0);
-      background-size: 20px 20px;
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
     }
-    .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
-    .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
-    .scrollbar-thin::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
-    @keyframes pulseRing {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
-      50% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .wa-wallpaper {
+      background-color: #efeae2;
+      background-image: radial-gradient(rgba(15, 23, 42, 0.055) 1px, transparent 0);
+      background-size: 18px 18px;
     }
-    .recording-pulse { animation: pulseRing 1.2s infinite; }
+    .scroll-clean::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scroll-clean::-webkit-scrollbar-track { background: transparent; }
+    .scroll-clean::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .scroll-clean::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    @keyframes micPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(225, 29, 72, 0); }
+    }
+    .mic-live { animation: micPulse 1.2s infinite; }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 h-screen flex flex-col overflow-hidden">
+<body class="h-screen flex flex-col overflow-hidden bg-slate-50 text-slate-900">
 
-  <!-- TOP NAVIGATION & LIVE TELEMETRY HEADER -->
-  <header class="bg-slate-900/95 border-b border-slate-800 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shrink-0 z-20">
-    <!-- Left: Brand + Synthetic & AWS Badges -->
-    <div class="flex items-center gap-3">
-      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-950/60 font-extrabold text-slate-950 text-lg">
+  <!-- TOP NAVIGATION BAR (Clean Single Row) -->
+  <header class="h-14 bg-white border-b border-slate-200 px-4 lg:px-6 flex items-center justify-between gap-4 shrink-0 z-30">
+    <!-- Brand + Unified Status -->
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white font-extrabold text-base flex items-center justify-center shadow-xs shrink-0">
         V
       </div>
-      <div>
-        <div class="flex items-center gap-2 flex-wrap">
-          <h1 class="text-base font-extrabold tracking-tight text-white">Vapsi</h1>
-          <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-            SYNTHETIC DEMO DATA
-          </span>
-          <span id="aws-status-pill" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
-            Checking AWS...
-          </span>
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="text-sm font-extrabold tracking-tight text-slate-900">Vapsi</span>
+          <span class="hidden sm:inline text-xs text-slate-400">·</span>
+          <span class="hidden sm:inline text-xs font-medium text-slate-500 truncate">GlowPK Naturals</span>
         </div>
-        <p class="text-[11px] text-slate-400 leading-tight">
-          GlowPK Naturals • WhatsApp Revenue, Ops & Retention Co-Pilot
-        </p>
+        <div class="flex items-center gap-1.5">
+          <span id="aws-status-dot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+          <span id="aws-status-text" class="text-[10px] font-semibold text-slate-500 truncate">Connecting AWS…</span>
+          <span class="text-[10px] font-semibold text-slate-400">·</span>
+          <span class="text-[10px] font-bold uppercase tracking-wide text-emerald-700">Synthetic Data</span>
+        </div>
       </div>
     </div>
 
-    <!-- Center: Real-Time Business Impact Telemetry -->
-    <div class="flex items-center gap-2.5 flex-wrap">
-      <div class="bg-slate-950/90 border border-slate-800 rounded-lg px-3 py-1.5">
-        <div class="text-[10px] uppercase tracking-wider text-slate-400">Avg Handling Time</div>
-        <div class="flex items-baseline gap-1.5">
-          <span class="text-sm font-extrabold text-emerald-400">12s</span>
-          <span class="text-[10px] text-slate-500 line-through">4m</span>
-          <span id="kpi-time-saved" class="text-[10px] font-semibold text-emerald-300/90">(0.0m saved)</span>
-        </div>
-      </div>
+    <!-- Center: Main Workspace Switcher (Tracks 1-3 vs Track 4) -->
+    <nav class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80 shrink-0">
+      <button
+        id="nav-commerce"
+        onclick="setWorkspace('commerce')"
+        class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-white text-slate-900 shadow-xs"
+      >
+        <span>💬 Commerce</span>
+        <span class="text-[10px] font-semibold text-slate-400 hidden md:inline">T1–T3</span>
+        <span id="nav-badge-commerce" class="px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold tabular-nums">0</span>
+      </button>
+      <button
+        id="nav-teams"
+        onclick="setWorkspace('teams')"
+        class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900"
+      >
+        <span>👥 People & Teams</span>
+        <span class="text-[10px] font-semibold text-slate-400 hidden md:inline">T4</span>
+        <span id="nav-badge-teams" class="px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold tabular-nums">0</span>
+      </button>
+    </nav>
 
-      <div class="bg-slate-950/90 border border-slate-800 rounded-lg px-3 py-1.5">
-        <div class="text-[10px] uppercase tracking-wider text-slate-400">AOV Lift Generated</div>
-        <div id="kpi-aov-lift" class="text-sm font-extrabold text-emerald-400">+Rs. 0</div>
-      </div>
+    <!-- Right: Role Switcher + Quick Actions -->
+    <div class="flex items-center gap-2 shrink-0">
+      <select
+        id="operator-role-select"
+        onchange="setOperatorRole(this.value)"
+        title="Track 4 Delegation: Switch between Owner and Staff Operator to see approval guardrails"
+        class="hidden xl:block bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:outline-none focus:border-emerald-500"
+      >
+        <option value="owner">👤 Role: Store Owner</option>
+        <option value="staff">🧑‍💻 Role: Hamza (Staff)</option>
+      </select>
 
-      <div class="bg-slate-950/90 border border-slate-800 rounded-lg px-3 py-1.5">
-        <div class="text-[10px] uppercase tracking-wider text-slate-400">Retention Recovered</div>
-        <div id="kpi-retention" class="text-sm font-extrabold text-sky-400">Rs. 0</div>
-      </div>
-
-      <div class="bg-slate-950/90 border border-slate-800 rounded-lg px-3 py-1.5">
-        <div class="text-[10px] uppercase tracking-wider text-slate-400">Orders / RTO Saved</div>
-        <div id="kpi-orders-rto" class="text-sm font-extrabold text-amber-300">0 • Rs. 0</div>
-      </div>
-    </div>
-
-    <!-- Right: Operational Action Buttons -->
-    <div class="flex items-center gap-2">
       <button
         id="btn-time-travel"
         onclick="triggerTimeTravel()"
-        class="px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 text-xs font-semibold transition flex items-center gap-1.5"
-        title="Advance store clock by +30 days to generate replenishment nudges"
+        class="px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 text-xs font-bold transition flex items-center gap-1"
+        title="Advance store clock +30 days for automated replenishment nudges"
       >
-        <span>⏩ Simulate +30 Days</span>
-        <span id="day-offset-badge" class="hidden px-1.5 py-0.2 rounded bg-sky-500/30 text-[10px] font-bold"></span>
+        <span>⏩ +30d</span>
+        <span id="day-offset-badge" class="hidden px-1 rounded bg-sky-200/80 text-[10px]"></span>
       </button>
 
       <button
         onclick="openDrawer('inventory')"
-        class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 text-xs font-semibold transition flex items-center gap-1.5"
+        class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold transition flex items-center gap-1.5 shadow-2xs"
       >
-        <span>📦 Inventory & Dispatch</span>
-        <span id="dispatch-count-badge" class="px-1.5 py-0.2 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">0</span>
+        <span>📦 Ops</span>
+        <span id="dispatch-count-badge" class="px-1.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold tabular-nums">0</span>
       </button>
 
       <button
         onclick="resetDemo()"
-        class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-rose-950/60 border border-slate-800 hover:border-rose-700/50 text-slate-400 hover:text-rose-300 text-xs font-medium transition"
-        title="Reset demo state for rehearsals or judging"
+        class="w-8 h-8 rounded-lg bg-white hover:bg-rose-50 border border-slate-200 hover:border-rose-200 text-slate-500 hover:text-rose-600 text-xs font-bold flex items-center justify-center transition"
+        title="Reset synthetic demo data"
       >
-        ↺ Reset
+        ↺
       </button>
     </div>
   </header>
 
-  <!-- TOAST NOTIFICATION BANNER -->
+  <!-- CLEAN KPI TELEMETRY RIBBON (4 Balanced Metrics — Never Crowded) -->
+  <section class="bg-white border-b border-slate-200 px-4 lg:px-6 py-2.5 shrink-0">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/70">
+        <div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Order Triage Speed</div>
+          <div class="flex items-baseline gap-1.5 mt-0.5">
+            <span class="text-base font-extrabold text-slate-900 tabular-nums">12s</span>
+            <span class="text-[11px] text-slate-400 line-through">4m</span>
+          </div>
+        </div>
+        <span id="kpi-time-saved" class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full tabular-nums">0.0m saved</span>
+      </div>
+
+      <div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/70">
+        <div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">AOV Lift (Upsells)</div>
+          <div id="kpi-aov-lift" class="text-base font-extrabold text-emerald-700 mt-0.5 tabular-nums">+Rs. 0</div>
+        </div>
+        <span id="kpi-orders-count" class="text-[11px] font-semibold text-slate-600 bg-white border border-slate-200 px-2 py-0.5 rounded-full tabular-nums">0 orders</span>
+      </div>
+
+      <div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/70">
+        <div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Retention Recovered</div>
+          <div id="kpi-retention" class="text-base font-extrabold text-sky-700 mt-0.5 tabular-nums">Rs. 0</div>
+        </div>
+        <span id="kpi-rto-saved" class="text-[11px] font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-full tabular-nums">Rs. 0 RTO saved</span>
+      </div>
+
+      <div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/70">
+        <div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Team & Hiring (T4)</div>
+          <div id="kpi-team-active" class="text-base font-extrabold text-slate-900 mt-0.5 tabular-nums">2/4 On Shift</div>
+        </div>
+        <span id="kpi-applicants-pending" class="text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full tabular-nums">2 applicants</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOAST NOTIFICATIONS -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- MAIN SPLIT-SCREEN WORKSPACE (40% WhatsApp Simulator | 60% JIT Approval Console) -->
-  <main class="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
+  <!-- ===================================================================== -->
+  <!-- WORKSPACE 1: COMMERCE HUB (TRACKS 1, 2, 3)                            -->
+  <!-- ===================================================================== -->
+  <main id="workspace-commerce" class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 lg:p-5 min-h-0 overflow-hidden">
 
-    <!-- LEFT PANE (40%): WHATSAPP LIVE SIMULATOR -->
-    <section class="w-full lg:w-[40%] border-b lg:border-b-0 lg:border-r border-slate-800 flex flex-col min-h-0 bg-slate-950">
-      <!-- Phone Header + Customer Selector -->
-      <div class="bg-[#111b21] border-b border-slate-800 px-3.5 py-2.5 shrink-0">
+    <!-- LEFT (5 Cols): Authentic WhatsApp Business Simulator -->
+    <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col min-h-0 overflow-hidden">
+      <!-- Authentic WhatsApp Emerald Header -->
+      <div class="bg-[#075E54] text-white px-4 py-3 shrink-0">
         <div class="flex items-center justify-between gap-2 mb-2">
           <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">WhatsApp Live Simulator</span>
+            <span class="w-2 h-2 rounded-full bg-emerald-300"></span>
+            <span class="text-xs font-bold tracking-wide">WhatsApp Customer Simulator</span>
           </div>
-          <span class="text-[10px] text-slate-400 bg-slate-800/80 px-2 py-0.5 rounded">Unscripted Roman Urdu / اردو / Voice</span>
+          <span class="text-[10px] font-semibold bg-white/15 px-2 py-0.5 rounded-full">Roman Urdu · اردو · Voice</span>
         </div>
 
         <div class="flex items-center gap-2">
           <select
             id="customer-select"
             onchange="onSelectCustomer(this.value)"
-            class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white focus:outline-none focus:border-emerald-500"
+            class="flex-1 bg-white/15 hover:bg-white/20 text-white border border-white/25 rounded-lg px-2.5 py-1.5 text-xs font-semibold focus:outline-none"
           ></select>
-          <span id="customer-risk-badge" class="text-[10px] font-bold uppercase px-2 py-1 rounded-md border"></span>
+          <span id="customer-risk-badge" class="text-[10px] font-extrabold uppercase px-2 py-1 rounded-md shrink-0"></span>
         </div>
 
-        <div id="customer-meta-bar" class="mt-1.5 text-[11px] text-slate-400 flex flex-wrap items-center gap-x-3 gap-y-0.5"></div>
+        <div id="customer-meta-bar" class="mt-1.5 text-[11px] text-emerald-100/90 flex flex-wrap items-center gap-x-2.5 gap-y-0.5"></div>
       </div>
 
-      <!-- Quick-Fire Scenario Chips -->
-      <div class="bg-slate-900/70 border-b border-slate-800 px-3 py-2 shrink-0">
-        <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Quick-Fire Demo Scenarios (or type anything below)</div>
-        <div class="flex flex-wrap gap-1.5">
-          <button onclick="fireScenario('upsell')" class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 font-medium transition">
-            1. Serum Upsell (ISB)
+      <!-- Subtle Scenario Strip (Clean Neutral Chips) -->
+      <div class="bg-slate-50 border-b border-slate-200 px-3.5 py-2 shrink-0">
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 scroll-clean">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 shrink-0 mr-1">Try:</span>
+          <button onclick="fireScenario('upsell')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-slate-700 hover:text-emerald-800 font-semibold transition">
+            Serum Upsell
           </button>
-          <button onclick="fireScenario('inquiry')" class="text-[11px] px-2.5 py-1 rounded-full bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 font-medium transition">
-            2. Sunblock Inquiry (LHR)
+          <button onclick="fireScenario('inquiry')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-lg bg-white hover:bg-sky-50 border border-slate-200 hover:border-sky-300 text-slate-700 hover:text-sky-800 font-semibold transition">
+            Lahore Inquiry
           </button>
-          <button onclick="fireScenario('highrisk')" class="text-[11px] px-2.5 py-1 rounded-full bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 font-medium transition">
-            3. High COD Risk (Kamran)
+          <button onclick="fireScenario('highrisk')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 border border-slate-200 hover:border-rose-300 text-slate-700 hover:text-rose-800 font-semibold transition">
+            High-Risk COD
           </button>
-          <button onclick="fireScenario('complaint')" class="text-[11px] px-2.5 py-1 rounded-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 font-medium transition">
-            4. Parcel Complaint
+          <button onclick="fireScenario('complaint')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-lg bg-white hover:bg-amber-50 border border-slate-200 hover:border-amber-300 text-slate-700 hover:text-amber-800 font-semibold transition">
+            Complaint
           </button>
-          <button onclick="fireScenario('urduvoice')" class="text-[11px] px-2.5 py-1 rounded-full bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 text-purple-300 font-medium transition">
-            5. 🎙️ Urdu Voice Note
+          <button onclick="fireScenario('urduvoice')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-lg bg-white hover:bg-purple-50 border border-slate-200 hover:border-purple-300 text-slate-700 hover:text-purple-800 font-semibold transition">
+            🎙️ Urdu Voice
           </button>
         </div>
       </div>
 
-      <!-- Live Chat Log -->
-      <div id="chat-log" class="flex-1 overflow-y-auto wa-bg p-3.5 space-y-2.5 scrollbar-thin"></div>
+      <!-- Chat Feed -->
+      <div id="chat-log" class="flex-1 overflow-y-auto wa-wallpaper p-4 space-y-2.5 scroll-clean"></div>
 
-      <!-- Interactive Input Bar + Voice Mic -->
-      <div class="bg-[#111b21] border-t border-slate-800 p-2.5 shrink-0">
+      <!-- Clean Composer + Mic -->
+      <div class="bg-slate-100 border-t border-slate-200 p-3 shrink-0">
         <div class="flex items-center justify-between mb-1.5 px-0.5">
-          <span id="mic-status" class="text-[10px] text-slate-400">Type Roman Urdu, Urdu (اردو), English, or click 🎤 to speak</span>
+          <span id="mic-status" class="text-[11px] text-slate-500">Type any Roman Urdu / Urdu message or tap 🎤</span>
           <button
             id="voice-lang-btn"
             onclick="toggleVoiceLang()"
-            class="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700"
-            title="Switch microphone speech recognition language"
+            class="text-[10px] font-bold px-2 py-0.5 rounded bg-white hover:bg-slate-50 text-slate-600 border border-slate-200"
           >
-            Mic Lang: ur-PK
+            Mic: ur-PK
           </button>
         </div>
         <form onsubmit="handleChatSubmit(event)" class="flex items-center gap-2">
@@ -178,7 +229,7 @@
             type="button"
             id="btn-mic"
             onclick="toggleVoiceRecording()"
-            class="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-base transition shrink-0"
+            class="w-9 h-9 rounded-full bg-white hover:bg-slate-50 border border-slate-300 flex items-center justify-center text-sm transition shrink-0 shadow-2xs"
             title="Speak a live WhatsApp voice note"
           >
             🎤
@@ -189,12 +240,12 @@
             dir="auto"
             autocomplete="off"
             placeholder="e.g. bhai 1 vitamin c serum bhej dein f-10 islamabad..."
-            class="flex-1 bg-slate-900 border border-slate-700 rounded-full px-4 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+            class="flex-1 bg-white border border-slate-300 rounded-full px-4 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15"
           />
           <button
             type="submit"
             id="btn-send"
-            class="px-4 h-9 rounded-full bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-slate-950 font-bold text-xs transition shrink-0"
+            class="px-4 h-9 rounded-full bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold text-xs transition shrink-0 shadow-xs"
           >
             Send
           </button>
@@ -202,64 +253,91 @@
       </div>
     </section>
 
-    <!-- RIGHT PANE (60%): OWNER JUST-IN-TIME APPROVAL CONSOLE -->
-    <section class="w-full lg:w-[60%] flex flex-col min-h-0 bg-slate-950">
-      <!-- Console Header + Queue Filter Tabs -->
-      <div class="bg-slate-900/70 border-b border-slate-800 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+    <!-- RIGHT (7 Cols): Owner JIT Approval Console -->
+    <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col min-h-0 overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
         <div>
-          <h2 class="text-sm font-bold text-white flex items-center gap-2">
-            <span>Owner JIT Approval Console</span>
-            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
-              Rule 3: Human-in-the-Loop Enforced
+          <div class="flex items-center gap-2">
+            <h2 class="text-sm font-extrabold text-slate-900">Just-In-Time Approval Queue</h2>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+              Rule 3 · Human Approval Required
             </span>
-          </h2>
-          <p class="text-[11px] text-slate-400">
-            Zero messages are sent and zero stock changes until you review and click Approve.
+          </div>
+          <p id="role-banner-text" class="text-[11px] text-slate-500 mt-0.5">
+            AI drafts replies & checks stock/COD risk — nothing sends until you click Approve.
           </p>
         </div>
 
-        <div class="flex items-center bg-slate-950 p-1 rounded-lg border border-slate-800 text-xs font-semibold">
-          <button id="tab-pending" onclick="setConsoleTab('pending')" class="px-3 py-1 rounded-md bg-emerald-500/20 text-emerald-300 transition">
+        <div class="flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-xs font-bold">
+          <button id="tab-pending" onclick="setConsoleTab('pending')" class="px-3 py-1 rounded-md bg-white text-slate-900 shadow-2xs transition">
             Pending (<span id="count-pending">0</span>)
           </button>
-          <button id="tab-resolved" onclick="setConsoleTab('resolved')" class="px-3 py-1 rounded-md text-slate-400 hover:text-white transition">
+          <button id="tab-resolved" onclick="setConsoleTab('resolved')" class="px-3 py-1 rounded-md text-slate-500 hover:text-slate-800 transition">
             Resolved (<span id="count-resolved">0</span>)
           </button>
-          <button id="tab-audit" onclick="setConsoleTab('audit')" class="px-3 py-1 rounded-md text-slate-400 hover:text-white transition">
+          <button id="tab-audit" onclick="setConsoleTab('audit')" class="px-3 py-1 rounded-md text-slate-500 hover:text-slate-800 transition">
             Audit Log (<span id="count-audit">0</span>)
           </button>
         </div>
       </div>
 
-      <!-- Cards / Audit List Container -->
-      <div id="console-body" class="flex-1 overflow-y-auto p-4 space-y-3.5 scrollbar-thin"></div>
+      <div id="console-body" class="flex-1 overflow-y-auto p-4 lg:p-5 space-y-4 bg-slate-50/60 scroll-clean"></div>
     </section>
   </main>
 
-  <!-- SLIDE-OVER DRAWER: INVENTORY, LIVE GUARDRAILS & COD DISPATCH -->
-  <div id="drawer-backdrop" onclick="closeDrawer()" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-40 hidden"></div>
-  <aside id="side-drawer" class="fixed top-0 right-0 h-full w-full max-w-xl bg-slate-900 border-l border-slate-800 z-50 transform translate-x-full transition-transform duration-200 flex flex-col shadow-2xl">
-    <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between">
-      <div>
-        <h3 class="text-sm font-bold text-white">GlowPK Naturals — Store Operations</h3>
-        <p class="text-[11px] text-slate-400">SYNTHETIC DEMO DATA • Real-Time Inventory, AI Guardrails & COD Dispatch</p>
+  <!-- ===================================================================== -->
+  <!-- WORKSPACE 2: PEOPLE & TEAMS (TRACK 4 — IN DEPTH)                      -->
+  <!-- ===================================================================== -->
+  <main id="workspace-teams" class="hidden flex-1 flex flex-col min-h-0 overflow-hidden p-4 lg:p-5 gap-4">
+    <!-- Track 4 Sub-Navigation -->
+    <div class="bg-white rounded-2xl border border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shrink-0 shadow-2xs">
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button id="t4-tab-hiring" onclick="setTeamTab('hiring')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white transition">
+          🎯 Hiring & Screening <span id="t4-count-hiring" class="ml-1 px-1.5 py-0.2 rounded-full bg-white/20 text-[10px]">0</span>
+        </button>
+        <button id="t4-tab-shifts" onclick="setTeamTab('shifts')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 transition">
+          📅 Shifts & Attendance
+        </button>
+        <button id="t4-tab-training" onclick="setTeamTab('training')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 transition">
+          🎓 Onboarding & SOP Coach
+        </button>
+        <button id="t4-tab-handover" onclick="setTeamTab('handover')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 transition">
+          📢 Shift Handover & Sync
+        </button>
       </div>
-      <button onclick="closeDrawer()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm">✕</button>
+      <span class="text-[11px] font-medium text-slate-500">
+        Track 04 · Managing a small Pakistani SMB team without an HR department
+      </span>
     </div>
 
-    <div class="px-5 pt-3 border-b border-slate-800 flex gap-4 text-xs font-semibold">
-      <button id="dtab-inventory" onclick="setDrawerTab('inventory')" class="pb-2.5 border-b-2 border-emerald-400 text-emerald-300">
+    <!-- Track 4 Dynamic Body -->
+    <div id="teams-body" class="flex-1 min-h-0 overflow-y-auto scroll-clean"></div>
+  </main>
+
+  <!-- SLIDE-OVER OPERATIONS DRAWER (Inventory, Live Guardrails, COD Dispatch) -->
+  <div id="drawer-backdrop" onclick="closeDrawer()" class="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] z-40 hidden"></div>
+  <aside id="side-drawer" class="fixed top-0 right-0 h-full w-full max-w-xl bg-white border-l border-slate-200 z-50 transform translate-x-full transition-transform duration-200 flex flex-col shadow-2xl">
+    <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+      <div>
+        <h3 class="text-sm font-extrabold text-slate-900">Store Operations & Guardrails</h3>
+        <p class="text-[11px] text-slate-500">GlowPK Naturals [SYNTHETIC DATA] · Synced with Amazon DynamoDB</p>
+      </div>
+      <button onclick="closeDrawer()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm">✕</button>
+    </div>
+
+    <div class="px-5 pt-3 border-b border-slate-200 flex gap-5 text-xs font-bold">
+      <button id="dtab-inventory" onclick="setDrawerTab('inventory')" class="pb-2.5 border-b-2 border-emerald-600 text-emerald-700">
         Inventory (8 SKUs)
       </button>
-      <button id="dtab-guardrails" onclick="setDrawerTab('guardrails')" class="pb-2.5 border-b-2 border-transparent text-slate-400 hover:text-white">
+      <button id="dtab-guardrails" onclick="setDrawerTab('guardrails')" class="pb-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-900">
         Live AI Guardrails
       </button>
-      <button id="dtab-dispatch" onclick="setDrawerTab('dispatch')" class="pb-2.5 border-b-2 border-transparent text-slate-400 hover:text-white">
+      <button id="dtab-dispatch" onclick="setDrawerTab('dispatch')" class="pb-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-900">
         COD Dispatch (<span id="drawer-dispatch-count">0</span>)
       </button>
     </div>
 
-    <div id="drawer-content" class="flex-1 overflow-y-auto p-5 scrollbar-thin"></div>
+    <div id="drawer-content" class="flex-1 overflow-y-auto p-5 bg-slate-50/50 scroll-clean"></div>
   </aside>
 
   <script>
@@ -267,6 +345,9 @@
     // Application State
     // =========================================================================
     let appState = null;
+    let activeWorkspace = "commerce"; // "commerce" | "teams"
+    let activeTeamTab = "hiring";     // "hiring" | "shifts" | "training" | "handover"
+    let operatorRole = "owner";       // "owner" | "staff"
     let selectedCustomerId = "CUST-01";
     let activeConsoleTab = "pending";
     let activeDrawerTab = "inventory";
@@ -277,30 +358,25 @@
     let pendingVoiceFlag = false;
 
     const SCENARIOS = {
-      upsell: {
-        customerId: "CUST-01",
-        text: "bhai 1 vitamin c serum bhej dein f-10 islamabad, cod ho jayegi?",
-        isVoice: false,
+      upsell: { customerId: "CUST-01", text: "bhai 1 vitamin c serum bhej dein f-10 islamabad, cod ho jayegi?", isVoice: false },
+      inquiry: { customerId: "CUST-04", text: "lahore delivery charges kitne hain? 2 sunblock chahiye", isVoice: false },
+      highrisk: { customerId: "CUST-03", text: "3 hair oil bhej dein karachi jaldi", isVoice: false },
+      complaint: { customerId: "CUST-06", text: "mera parcel 4 din se nahi aya kya scene hai", isVoice: false },
+      urduvoice: { customerId: "CUST-05", text: "السلام علیکم بھائی، مجھے ایک روزمیری ہیر آئل پشاور بھیج دیں COD پر", isVoice: true },
+    };
+
+    const APPLICANT_PRESETS = {
+      strong: {
+        name: "Nimra Iqbal",
+        role: "WhatsApp Sales Operator",
+        city: "Islamabad",
+        message: "Assalam-o-Alaikum, maine 2 saal skincare Instagram page aur WhatsApp COD orders handle kiye hain. Urdu/English dono achi hain, full-time shift kar sakti hoon, salary expectation 34k.",
       },
-      inquiry: {
-        customerId: "CUST-04",
-        text: "lahore delivery charges kitne hain? 2 sunblock chahiye",
-        isVoice: false,
-      },
-      highrisk: {
-        customerId: "CUST-03",
-        text: "3 hair oil bhej dein karachi jaldi",
-        isVoice: false,
-      },
-      complaint: {
-        customerId: "CUST-06",
-        text: "mera parcel 4 din se nahi aya kya scene hai",
-        isVoice: false,
-      },
-      urduvoice: {
-        customerId: "CUST-05",
-        text: "السلام علیکم بھائی، مجھے ایک روزمیری ہیر آئل پشاور بھیج دیں COD پر",
-        isVoice: true,
+      weak: {
+        name: "Danish Ali",
+        role: "Delivery & Courier Coordinator",
+        city: "Lahore",
+        message: "bhai rider job chahiye par mere paas bike nahi hai aur sirf 4 ghante shaam ko kaam kar sakta hoon, 50k salary chahiye.",
       },
     };
 
@@ -329,15 +405,15 @@
     }
 
     function showToast(message, type = "emerald") {
-      const colors = {
-        emerald: "bg-emerald-950/95 border-emerald-500/50 text-emerald-200",
-        amber: "bg-amber-950/95 border-amber-500/50 text-amber-200",
-        rose: "bg-rose-950/95 border-rose-500/50 text-rose-200",
-        sky: "bg-sky-950/95 border-sky-500/50 text-sky-200",
+      const styles = {
+        emerald: "bg-emerald-700 text-white border-emerald-800",
+        amber: "bg-amber-600 text-white border-amber-700",
+        rose: "bg-rose-600 text-white border-rose-700",
+        sky: "bg-sky-700 text-white border-sky-800",
       };
       const container = document.getElementById("toast-container");
       const el = document.createElement("div");
-      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-xl text-xs font-semibold max-w-md transition ${colors[type] || colors.emerald}`;
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-lg text-xs font-bold max-w-md transition ${styles[type] || styles.emerald}`;
       el.textContent = message;
       container.appendChild(el);
       setTimeout(() => {
@@ -347,7 +423,45 @@
     }
 
     // =========================================================================
-    // API Calls
+    // Navigation & Role Controls
+    // =========================================================================
+    function setWorkspace(ws) {
+      activeWorkspace = ws;
+      document.getElementById("workspace-commerce").classList.toggle("hidden", ws !== "commerce");
+      document.getElementById("workspace-teams").classList.toggle("hidden", ws !== "teams");
+
+      const btnC = document.getElementById("nav-commerce");
+      const btnT = document.getElementById("nav-teams");
+      btnC.className = ws === "commerce"
+        ? "px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-white text-slate-900 shadow-xs"
+        : "px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900";
+      btnT.className = ws === "teams"
+        ? "px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-white text-slate-900 shadow-xs"
+        : "px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900";
+
+      renderAll();
+    }
+
+    function setTeamTab(tab) {
+      activeTeamTab = tab;
+      renderTeamsWorkspace();
+    }
+
+    function setOperatorRole(role) {
+      operatorRole = role;
+      const banner = document.getElementById("role-banner-text");
+      if (role === "staff") {
+        banner.textContent = "Staff Shift Mode (Hamza): Routine orders allowed within guardrails; High-Risk COD orders require Store Owner escalation.";
+        showToast("Switched to Staff Operator Mode (Hamza) — High-Risk COD approvals now require Owner!", "sky");
+      } else {
+        banner.textContent = "AI drafts replies & checks stock/COD risk — nothing sends until you click Approve.";
+        showToast("Switched to Store Owner (Full Approval Control).", "emerald");
+      }
+      renderConsolePane();
+    }
+
+    // =========================================================================
+    // API Calls — Tracks 1–3
     // =========================================================================
     async function fetchState() {
       try {
@@ -368,24 +482,18 @@
         const res = await fetch("/api/webhook/message", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            customer_id: customerId,
-            message: message.trim(),
-            is_voice: isVoice,
-          }),
+          body: JSON.stringify({ customer_id: customerId, message: message.trim(), is_voice: isVoice }),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || "Failed to process message");
         appState = data.state;
         activeConsoleTab = "pending";
         renderAll();
-
-        const flag = data.action?.analysis?.cod_risk_flag;
-        if (flag === "HIGH") {
-          showToast("HIGH COD RISK flagged! Action card held for human verification.", "rose");
+        if (data.action?.analysis?.cod_risk_flag === "HIGH") {
+          showToast("HIGH COD RISK flagged — held for human phone verification!", "rose");
         } else {
-          const src = data.action?.ai_source === "aws_bedrock" ? "AWS Bedrock" : "Local Fallback";
-          showToast(`Action card drafted by ${src} — waiting for your approval.`, "emerald");
+          const src = data.action?.ai_source === "aws_bedrock" ? "Amazon Bedrock" : "Local AI";
+          showToast(`Action card drafted by ${src} — review & approve.`, "emerald");
         }
       } catch (err) {
         showToast(err.message, "rose");
@@ -400,8 +508,6 @@
       if (isBusy) return;
       const textarea = document.getElementById(`draft-${actionId}`);
       const verifyBox = document.getElementById(`verify-${actionId}`);
-      const phoneVerified = verifyBox ? verifyBox.checked : false;
-
       isBusy = true;
       try {
         const res = await fetch(`/api/actions/${encodeURIComponent(actionId)}/approve`, {
@@ -410,22 +516,20 @@
           body: JSON.stringify({
             edited_reply: textarea ? textarea.value : null,
             include_upsell: true,
-            phone_verified: phoneVerified,
+            phone_verified: verifyBox ? verifyBox.checked : false,
           }),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || "Approval failed");
         appState = data.state;
-        if (data.action?.customer_id) {
-          selectedCustomerId = data.action.customer_id;
-        }
+        if (data.action?.customer_id) selectedCustomerId = data.action.customer_id;
         renderAll();
-
-        if (data.triggered_restock_card) {
-          showToast("Approved & sent! Low stock detected — Supplier Restock card queued.", "amber");
-        } else {
-          showToast("Approved! WhatsApp reply sent & inventory/KPIs updated.", "emerald");
-        }
+        showToast(
+          data.triggered_restock_card
+            ? "Approved! Low stock hit — Supplier Restock PO card auto-queued."
+            : "Approved! WhatsApp reply sent & DynamoDB inventory updated.",
+          data.triggered_restock_card ? "amber" : "emerald"
+        );
       } catch (err) {
         showToast(err.message, "rose");
       } finally {
@@ -446,7 +550,7 @@
         if (!res.ok) throw new Error(data.detail || "Hold failed");
         appState = data.state;
         renderAll();
-        showToast("Card HELD — zero message dispatched & zero inventory touched.", "amber");
+        showToast("Card HELD — zero message sent & zero stock changed.", "amber");
       } catch (err) {
         showToast(err.message, "rose");
       } finally {
@@ -459,24 +563,20 @@
       isBusy = true;
       const btn = document.getElementById("btn-time-travel");
       btn.disabled = true;
-      btn.classList.add("opacity-60");
       try {
         const res = await fetch("/api/demo/time-travel", { method: "POST" });
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || "Time-travel failed");
         appState = data.state;
+        activeWorkspace = "commerce";
         activeConsoleTab = "pending";
-        renderAll();
-        showToast(
-          `Fast-forwarded +30 Days (Total +${data.simulated_day_offset}d): ${data.cards_generated} retention nudge card(s) queued!`,
-          "sky"
-        );
+        setWorkspace("commerce");
+        showToast(`Simulated +30 Days: ${data.cards_generated} replenishment nudge(s) queued!`, "sky");
       } catch (err) {
         showToast(err.message, "rose");
       } finally {
         isBusy = false;
         btn.disabled = false;
-        btn.classList.remove("opacity-60");
       }
     }
 
@@ -495,17 +595,17 @@
           body: JSON.stringify(payload),
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || "Failed to update guardrails");
+        if (!res.ok) throw new Error(data.detail || "Update failed");
         appState = data.state;
         renderAll();
-        showToast("Live AI Guardrails saved & injected into Amazon Bedrock!", "emerald");
+        showToast("Live AI Guardrails updated in DynamoDB & Bedrock prompt!", "emerald");
       } catch (err) {
         showToast(err.message, "rose");
       }
     }
 
     async function resetDemo() {
-      if (!confirm("Reset synthetic store inventory, chats, cards, and KPIs back to fresh demo state?")) return;
+      if (!confirm("Reset all synthetic data (inventory, chats, cards, staff, applicants, KPIs) to a fresh demo state?")) return;
       try {
         const res = await fetch("/api/demo/reset", { method: "POST" });
         const data = await res.json();
@@ -514,14 +614,212 @@
         selectedCustomerId = "CUST-01";
         activeConsoleTab = "pending";
         renderAll();
-        showToast("Demo reset cleanly — ready for presentation!", "sky");
+        showToast("Demo state reset cleanly!", "sky");
       } catch (err) {
         showToast(err.message, "rose");
       }
     }
 
     // =========================================================================
-    // Event Handlers & Voice Recognition
+    // API Calls — Track 4 (People & Teams)
+    // =========================================================================
+    function fillApplicantPreset(key) {
+      const p = APPLICANT_PRESETS[key];
+      if (!p) return;
+      document.getElementById("app-name").value = p.name;
+      document.getElementById("app-role").value = p.role;
+      document.getElementById("app-city").value = p.city;
+      document.getElementById("app-msg").value = p.message;
+    }
+
+    async function submitApplicant(event) {
+      event.preventDefault();
+      if (isBusy) return;
+      const name = document.getElementById("app-name").value.trim();
+      const role = document.getElementById("app-role").value.trim();
+      const city = document.getElementById("app-city").value.trim();
+      const message = document.getElementById("app-msg").value.trim();
+      if (!name || !message) return;
+
+      isBusy = true;
+      const btn = document.getElementById("btn-screen-app");
+      if (btn) { btn.disabled = true; btn.textContent = "Screening via Bedrock…"; }
+      try {
+        const res = await fetch("/api/team/applicant", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, role, city, message }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Screening failed");
+        appState = data.state;
+        renderAll();
+        showToast(`Screened ${data.applicant.name} (Fit ${data.applicant.fit_score}%) — awaiting human decision!`, "emerald");
+      } catch (err) {
+        showToast(err.message, "rose");
+      } finally {
+        isBusy = false;
+        if (btn) { btn.disabled = false; btn.textContent = "Screen Applicant with AI"; }
+      }
+    }
+
+    function toggleRejectGate(appId) {
+      const box = document.getElementById(`reject-confirm-${appId}`);
+      const btn = document.getElementById(`reject-btn-${appId}`);
+      if (box && btn) btn.disabled = !box.checked;
+    }
+
+    async function decideApplicant(appId, decision) {
+      if (isBusy) return;
+      const replyEl = document.getElementById(`app-reply-${appId}`);
+      const box = document.getElementById(`reject-confirm-${appId}`);
+      isBusy = true;
+      try {
+        const res = await fetch(`/api/team/applicants/${encodeURIComponent(appId)}/decision`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            decision,
+            edited_reply: replyEl ? replyEl.value : null,
+            human_confirmed: decision === "SHORTLISTED" ? true : Boolean(box && box.checked),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Decision failed");
+        appState = data.state;
+        renderAll();
+        showToast(
+          decision === "SHORTLISTED"
+            ? `Shortlisted ${data.applicant.name} & sent interview invite!`
+            : `Rule 3 Verified: Rejected ${data.applicant.name} with polite Roman Urdu reply.`,
+          decision === "SHORTLISTED" ? "emerald" : "amber"
+        );
+      } catch (err) {
+        showToast(err.message, "rose");
+      } finally {
+        isBusy = false;
+      }
+    }
+
+    async function updateAttendance(staffId, status) {
+      if (isBusy) return;
+      isBusy = true;
+      try {
+        const res = await fetch("/api/team/attendance", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ staff_id: staffId, status }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Attendance update failed");
+        appState = data.state;
+        renderAll();
+        showToast(`Updated ${data.staff.name} → ${status.replace("_", " ")}`, "emerald");
+      } catch (err) {
+        showToast(err.message, "rose");
+      } finally {
+        isBusy = false;
+      }
+    }
+
+    async function toggleOnboarding(staffId, moduleId) {
+      try {
+        const res = await fetch("/api/team/onboarding/toggle", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ staff_id: staffId, module_id: moduleId }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Update failed");
+        appState = data.state;
+        renderTeamsWorkspace();
+      } catch (err) {
+        showToast(err.message, "rose");
+      }
+    }
+
+    async function askCoach(presetQuestion = null) {
+      if (isBusy) return;
+      const input = document.getElementById("coach-question");
+      const staffSelect = document.getElementById("coach-staff-select");
+      const question = presetQuestion || (input ? input.value.trim() : "");
+      if (!question) return;
+      if (input && !presetQuestion) input.value = "";
+
+      isBusy = true;
+      const btn = document.getElementById("btn-ask-coach");
+      if (btn) { btn.disabled = true; btn.textContent = "Thinking…"; }
+      try {
+        const res = await fetch("/api/team/coach", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ staff_id: staffSelect ? staffSelect.value : "STF-02", question }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Coach failed");
+        appState = data.state;
+        renderTeamsWorkspace();
+        showToast("SOP Training answer generated in Roman Urdu!", "emerald");
+      } catch (err) {
+        showToast(err.message, "rose");
+      } finally {
+        isBusy = false;
+        if (btn) { btn.disabled = false; btn.textContent = "Ask SOP Coach"; }
+      }
+    }
+
+    async function generateHandover() {
+      if (isBusy) return;
+      const fromShift = document.getElementById("ho-from")?.value || "Morning Shift";
+      const toShift = document.getElementById("ho-to")?.value || "Evening Shift";
+      isBusy = true;
+      const btn = document.getElementById("btn-gen-handover");
+      if (btn) { btn.disabled = true; btn.textContent = "Drafting via Bedrock…"; }
+      try {
+        const res = await fetch("/api/team/handover", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ from_shift: fromShift, to_shift: toShift }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Handover generation failed");
+        appState = data.state;
+        renderTeamsWorkspace();
+        showToast("Shift Handover brief drafted — review & approve before broadcasting!", "sky");
+      } catch (err) {
+        showToast(err.message, "rose");
+      } finally {
+        isBusy = false;
+        if (btn) { btn.disabled = false; btn.textContent = "✨ Generate AI Shift Handover"; }
+      }
+    }
+
+    async function approveHandover() {
+      if (isBusy) return;
+      const title = document.getElementById("ho-draft-title")?.value || "Shift Handover";
+      const briefText = document.getElementById("ho-draft-text")?.value || "";
+      if (!briefText.trim()) return;
+      isBusy = true;
+      try {
+        const res = await fetch("/api/team/handover/approve", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title, brief_text: briefText }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Broadcast failed");
+        appState = data.state;
+        renderAll();
+        showToast("Shift Handover approved & broadcast to the entire team!", "emerald");
+      } catch (err) {
+        showToast(err.message, "rose");
+      } finally {
+        isBusy = false;
+      }
+    }
+
+    // =========================================================================
+    // Chat / Mic / Drawer Helpers
     // =========================================================================
     function onSelectCustomer(cid) {
       selectedCustomerId = cid;
@@ -550,29 +848,28 @@
       const input = document.getElementById("chat-input");
       btn.disabled = loading;
       input.disabled = loading;
-      btn.textContent = loading ? "AI..." : "Send";
+      btn.textContent = loading ? "AI…" : "Send";
     }
 
     function toggleVoiceLang() {
       voiceLang = voiceLang === "ur-PK" ? "en-US" : "ur-PK";
-      document.getElementById("voice-lang-btn").textContent = `Mic Lang: ${voiceLang}`;
+      document.getElementById("voice-lang-btn").textContent = `Mic: ${voiceLang}`;
     }
 
     function toggleVoiceRecording() {
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRecognition) {
-        showToast("Live mic requires Chrome/Edge. Use Chip 5 (Urdu Voice Note) for simulated voice input!", "amber");
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        showToast("Live mic works in Chrome/Edge. Tap '🎙️ Urdu Voice' chip to simulate a voice note!", "amber");
         return;
       }
       if (isRecording && recognition) {
         recognition.stop();
         return;
       }
-      recognition = new SpeechRecognition();
+      recognition = new SR();
       recognition.lang = voiceLang;
       recognition.interimResults = true;
       recognition.continuous = false;
-
       const micBtn = document.getElementById("btn-mic");
       const micStatus = document.getElementById("mic-status");
       const input = document.getElementById("chat-input");
@@ -580,43 +877,34 @@
       recognition.onstart = () => {
         isRecording = true;
         pendingVoiceFlag = true;
-        micBtn.classList.add("bg-rose-600", "border-rose-400", "recording-pulse");
-        micStatus.textContent = `🎙️ Listening (${voiceLang})... speak now!`;
-        micStatus.className = "text-[10px] font-semibold text-rose-400";
+        micBtn.classList.add("bg-rose-600", "text-white", "border-rose-600", "mic-live");
+        micStatus.textContent = `🎙️ Listening (${voiceLang})… speak now`;
+        micStatus.className = "text-[11px] font-bold text-rose-600";
       };
-
-      recognition.onresult = (event) => {
-        let transcript = "";
-        for (let i = 0; i < event.results.length; i++) {
-          transcript += event.results[i][0].transcript;
-        }
-        input.value = transcript;
+      recognition.onresult = (e) => {
+        let t = "";
+        for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
+        input.value = t;
       };
-
-      recognition.onerror = (event) => {
-        showToast("Voice input error: " + event.error + " (You can also use Chip 5)", "amber");
-      };
-
+      recognition.onerror = (e) => showToast("Mic error: " + e.error, "amber");
       recognition.onend = () => {
         isRecording = false;
-        micBtn.classList.remove("bg-rose-600", "border-rose-400", "recording-pulse");
-        micStatus.textContent = "Type Roman Urdu, Urdu (اردو), English, or click 🎤 to speak";
-        micStatus.className = "text-[10px] text-slate-400";
+        micBtn.classList.remove("bg-rose-600", "text-white", "border-rose-600", "mic-live");
+        micStatus.textContent = "Type any Roman Urdu / Urdu message or tap 🎤";
+        micStatus.className = "text-[11px] text-slate-500";
         if (input.value.trim()) {
           const msg = input.value.trim();
           input.value = "";
           sendCustomerMessage(selectedCustomerId, msg, true);
         }
       };
-
       recognition.start();
     }
 
     function toggleHighRiskButton(actionId) {
       const box = document.getElementById(`verify-${actionId}`);
       const btn = document.getElementById(`approve-btn-${actionId}`);
-      if (!box || !btn) return;
-      btn.disabled = !box.checked;
+      if (box && btn) btn.disabled = !box.checked;
     }
 
     function setConsoleTab(tab) {
@@ -643,47 +931,27 @@
 
     function exportDispatchCSV() {
       const rows = appState?.dispatch_orders || [];
-      if (!rows.length) {
-        showToast("No confirmed COD orders to export yet.", "amber");
-        return;
-      }
+      if (!rows.length) return showToast("No confirmed COD orders to export yet.", "amber");
       const headers = ["DispatchID", "CustomerName", "Phone", "City", "SKU", "Product", "Qty", "UpsellAdded", "ShippingPKR", "TotalCOD_PKR", "RiskFlag"];
-      const csvLines = [headers.join(",")];
+      const lines = [headers.join(",")];
       for (const r of rows) {
-        csvLines.push([
-          r.dispatch_id,
-          `"${r.customer_name}"`,
-          r.customer_phone,
-          `"${r.city}"`,
-          r.sku,
-          `"${r.product_name}"`,
-          r.quantity,
-          r.upsell_added ? "YES" : "NO",
-          r.shipping_pkr,
-          r.cod_amount_pkr,
-          r.risk_flag,
-        ].join(","));
+        lines.push([r.dispatch_id, `"${r.customer_name}"`, r.customer_phone, `"${r.city}"`, r.sku, `"${r.product_name}"`, r.quantity, r.upsell_added ? "YES" : "NO", r.shipping_pkr, r.cod_amount_pkr, r.risk_flag].join(","));
       }
-      const blob = new Blob([csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
       a.download = "vapsi_cod_dispatch_sheet.csv";
       a.click();
       URL.revokeObjectURL(url);
-      showToast("Exported COD Dispatch CSV for TCS / Leopards / PostEx!", "emerald");
+      showToast("Exported COD Dispatch CSV!", "emerald");
     }
 
     function copyDispatchText() {
       const rows = appState?.dispatch_orders || [];
       if (!rows.length) return showToast("No confirmed COD orders yet.", "amber");
-      const text = rows.map(r =>
-        `${r.dispatch_id} | ${r.customer_name} (${r.customer_phone}) | ${r.city} | ${r.quantity}x ${r.product_name} | COD: Rs. ${r.cod_amount_pkr}`
-      ).join("\n");
-      navigator.clipboard.writeText(text).then(
-        () => showToast("Copied COD Dispatch sheet to clipboard!", "emerald"),
-        () => showToast("Copy failed — use Export CSV instead.", "amber")
-      );
+      const text = rows.map(r => `${r.dispatch_id} | ${r.customer_name} (${r.customer_phone}) | ${r.city} | ${r.quantity}x ${r.product_name} | COD: Rs. ${r.cod_amount_pkr}`).join("\n");
+      navigator.clipboard.writeText(text).then(() => showToast("Copied COD Dispatch sheet!", "emerald"));
     }
 
     // =========================================================================
@@ -691,22 +959,42 @@
     // =========================================================================
     function renderAll() {
       if (!appState) return;
-      renderHeader();
-      renderWhatsAppPane();
-      renderConsolePane();
+      renderHeaderAndKPIs();
+      if (activeWorkspace === "commerce") {
+        renderWhatsAppPane();
+        renderConsolePane();
+      } else {
+        renderTeamsWorkspace();
+      }
       if (!document.getElementById("side-drawer").classList.contains("translate-x-full")) {
         renderDrawer();
       }
     }
 
-    function renderHeader() {
+    function renderHeaderAndKPIs() {
       const m = appState.metrics;
-      const aws = appState.aws_status;
+      const aws = appState.aws_status || {};
+      const pendingCards = (appState.actions || []).filter(a => a.status === "PENDING_APPROVAL").length;
+      const pendingApps = (appState.applicants || []).filter(a => a.status === "PENDING_REVIEW").length;
+      const pendingLeaves = (appState.staff || []).filter(s => s.status === "LEAVE_PENDING").length;
+      const onShift = (appState.staff || []).filter(s => s.status === "ON_SHIFT" || s.status === "LATE").length;
+      const totalStaff = (appState.staff || []).length;
 
-      document.getElementById("kpi-time-saved").textContent = `(${Number(m.time_saved_minutes || 0).toFixed(1)}m saved)`;
+      document.getElementById("nav-badge-commerce").textContent = pendingCards;
+      document.getElementById("nav-badge-teams").textContent = pendingApps + pendingLeaves;
+      document.getElementById("t4-count-hiring").textContent = pendingApps;
+
+      document.getElementById("kpi-time-saved").textContent = `${Number(m.time_saved_minutes || 0).toFixed(1)}m saved`;
       document.getElementById("kpi-aov-lift").textContent = `+${fmtPKR(m.aov_lift_pkr)}`;
+      document.getElementById("kpi-orders-count").textContent = `${m.orders_processed || 0} orders`;
       document.getElementById("kpi-retention").textContent = fmtPKR(m.retention_revenue_pkr);
-      document.getElementById("kpi-orders-rto").textContent = `${m.orders_processed} • ${fmtPKR(m.rto_fees_saved_pkr)}`;
+      document.getElementById("kpi-rto-saved").textContent = `${fmtPKR(m.rto_fees_saved_pkr)} RTO saved`;
+      document.getElementById("kpi-team-active").textContent = `${onShift}/${totalStaff} On Shift`;
+      document.getElementById("kpi-applicants-pending").textContent = `${pendingApps} pending hire`;
+
+      const dCount = (appState.dispatch_orders || []).length;
+      document.getElementById("dispatch-count-badge").textContent = dCount;
+      document.getElementById("drawer-dispatch-count").textContent = dCount;
 
       const dayBadge = document.getElementById("day-offset-badge");
       if (m.simulated_day_offset > 0) {
@@ -716,25 +1004,20 @@
         dayBadge.classList.add("hidden");
       }
 
-      const dCount = (appState.dispatch_orders || []).length;
-      document.getElementById("dispatch-count-badge").textContent = dCount;
-      document.getElementById("drawer-dispatch-count").textContent = dCount;
-
-      const pill = document.getElementById("aws-status-pill");
-      const liveDDB = aws.storage_mode === "dynamodb";
-      const liveBedrock = aws.ai_mode === "aws_bedrock";
-      if (liveDDB && liveBedrock) {
-        pill.textContent = "AWS BEDROCK + DYNAMODB LIVE";
-        pill.className = "text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
-        pill.title = `Region: ${aws.region} | Model: ${aws.model_id} | Table: ${aws.table_name}`;
-      } else if (liveDDB || liveBedrock) {
-        pill.textContent = `AWS PARTIAL (${liveBedrock ? "Bedrock" : "Fallback"} + ${liveDDB ? "DynamoDB" : "Local"})`;
-        pill.className = "text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/40";
-        pill.title = aws.last_aws_error || "Partial AWS mode";
+      const dot = document.getElementById("aws-status-dot");
+      const txt = document.getElementById("aws-status-text");
+      if (aws.storage_mode === "dynamodb" && aws.ai_mode === "aws_bedrock") {
+        dot.className = "w-2 h-2 rounded-full bg-emerald-500";
+        txt.textContent = "AWS Bedrock + DynamoDB Live";
+        txt.className = "text-[10px] font-bold text-emerald-700";
+      } else if (aws.storage_mode === "dynamodb" || aws.ai_mode === "aws_bedrock") {
+        dot.className = "w-2 h-2 rounded-full bg-sky-500";
+        txt.textContent = "AWS Partial Connected";
+        txt.className = "text-[10px] font-bold text-sky-700";
       } else {
-        pill.textContent = "LOCAL RESILIENCE FALLBACK";
-        pill.className = "text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/40";
-        pill.title = aws.last_aws_error || "Add AWS credentials in .env to enable live Amazon Bedrock + DynamoDB";
+        dot.className = "w-2 h-2 rounded-full bg-amber-500";
+        txt.textContent = "Local Resilience Mode";
+        txt.className = "text-[10px] font-bold text-amber-700";
       }
     }
 
@@ -742,68 +1025,57 @@
       const select = document.getElementById("customer-select");
       const customers = appState.customers || [];
       select.innerHTML = customers.map(c => {
-        const riskTag = c.rto_returns >= appState.guardrails.cod_risk_threshold ? " ⚠️ HIGH RISK" : (c.tier === "VIP" ? " ★ VIP" : "");
-        return `<option value="${esc(c.customer_id)}" ${c.customer_id === selectedCustomerId ? "selected" : ""}>${esc(c.name)} — ${esc(c.city)}${riskTag} [SYNTHETIC]</option>`;
+        const tag = c.rto_returns >= appState.guardrails.cod_risk_threshold ? " ⚠ HIGH RISK" : (c.tier === "VIP" ? " ★ VIP" : "");
+        return `<option class="text-slate-900" value="${esc(c.customer_id)}" ${c.customer_id === selectedCustomerId ? "selected" : ""}>${esc(c.name)} — ${esc(c.city)}${tag}</option>`;
       }).join("");
 
-      const activeCustomer = customers.find(c => c.customer_id === selectedCustomerId) || customers[0];
-      if (!activeCustomer) return;
+      const active = customers.find(c => c.customer_id === selectedCustomerId) || customers[0];
+      if (!active) return;
 
       const cutoff = appState.guardrails.cod_risk_threshold;
-      const riskLevel = activeCustomer.rto_returns >= cutoff ? "HIGH" : (activeCustomer.rto_returns >= 1 ? "MEDIUM" : "LOW");
-      const riskBadge = document.getElementById("customer-risk-badge");
+      const riskLevel = active.rto_returns >= cutoff ? "HIGH" : (active.rto_returns >= 1 ? "MEDIUM" : "LOW");
+      const badge = document.getElementById("customer-risk-badge");
       if (riskLevel === "HIGH") {
-        riskBadge.textContent = `HIGH RISK (${activeCustomer.rto_returns} RTO)`;
-        riskBadge.className = "text-[10px] font-bold uppercase px-2 py-1 rounded-md border bg-rose-500/20 text-rose-300 border-rose-500/40 shrink-0";
+        badge.textContent = `HIGH RISK (${active.rto_returns} RTO)`;
+        badge.className = "text-[10px] font-extrabold uppercase px-2 py-1 rounded-md bg-rose-500 text-white shrink-0";
       } else if (riskLevel === "MEDIUM") {
-        riskBadge.textContent = `MED RISK (${activeCustomer.rto_returns} RTO)`;
-        riskBadge.className = "text-[10px] font-bold uppercase px-2 py-1 rounded-md border bg-amber-500/20 text-amber-300 border-amber-500/40 shrink-0";
+        badge.textContent = `MED RISK (${active.rto_returns} RTO)`;
+        badge.className = "text-[10px] font-extrabold uppercase px-2 py-1 rounded-md bg-amber-400 text-slate-950 shrink-0";
       } else {
-        riskBadge.textContent = `LOW RISK`;
-        riskBadge.className = "text-[10px] font-bold uppercase px-2 py-1 rounded-md border bg-emerald-500/15 text-emerald-300 border-emerald-500/30 shrink-0";
+        badge.textContent = "LOW RISK";
+        badge.className = "text-[10px] font-extrabold uppercase px-2 py-1 rounded-md bg-emerald-400/25 text-emerald-100 border border-emerald-300/40 shrink-0";
       }
 
-      const lastSkuObj = appState.catalog.find(s => s.sku === activeCustomer.last_purchased_sku);
-      const lastOrderInfo = lastSkuObj
-        ? `Last: ${lastSkuObj.name} (${activeCustomer.days_since_last_order + appState.metrics.simulated_day_offset}d ago)`
-        : "New Buyer (0 orders)";
-
+      const lastSku = appState.catalog.find(s => s.sku === active.last_purchased_sku);
+      const lastStr = lastSku ? `Last: ${lastSku.name} (${active.days_since_last_order + appState.metrics.simulated_day_offset}d ago)` : "New Customer";
       document.getElementById("customer-meta-bar").innerHTML = `
-        <span>📞 ${esc(activeCustomer.phone)}</span>
-        <span>•</span>
-        <span>✅ ${activeCustomer.completed_orders} delivered / ❌ ${activeCustomer.rto_returns} RTO</span>
-        <span>•</span>
-        <span>${esc(lastOrderInfo)}</span>
+        <span>${esc(active.phone)}</span><span>·</span>
+        <span>${active.completed_orders} delivered / ${active.rto_returns} RTO</span><span>·</span>
+        <span>${esc(lastStr)}</span>
       `;
 
       const chatLog = document.getElementById("chat-log");
-      const messages = appState.chats[activeCustomer.customer_id] || [];
-      chatLog.innerHTML = messages.map(m => {
+      const msgs = appState.chats[active.customer_id] || [];
+      chatLog.innerHTML = msgs.map(m => {
         if (m.sender === "system") {
-          return `
-            <div class="flex justify-center">
-              <span class="text-[10px] bg-slate-800/90 text-slate-300 px-3 py-1 rounded-full border border-slate-700/70">
-                ${esc(m.text)}
-              </span>
-            </div>
-          `;
+          return `<div class="flex justify-center"><span class="text-[10px] font-semibold bg-white/90 text-slate-600 px-3 py-1 rounded-full shadow-2xs border border-slate-200/80">${esc(m.text)}</span></div>`;
         }
         const isMerchant = m.sender === "merchant";
-        const voiceBadge = m.is_voice
-          ? `<div class="flex items-center gap-1.5 mb-1 text-[10px] font-semibold text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full w-fit">🎙️ Voice Note Transcript</div>`
+        const voicePill = m.is_voice
+          ? `<div class="text-[10px] font-bold text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full w-fit mb-1">🎙️ Voice Note Transcript</div>`
           : "";
         return `
           <div class="flex ${isMerchant ? "justify-end" : "justify-start"}">
-            <div class="max-w-[85%] rounded-2xl px-3.5 py-2 shadow-md ${
+            <div class="max-w-[85%] rounded-2xl px-3.5 py-2 shadow-xs border ${
               isMerchant
-                ? "bg-[#005c4b] text-emerald-50 rounded-tr-sm border border-emerald-700/40"
-                : "bg-[#202c33] text-slate-100 rounded-tl-sm border border-slate-700/60"
+                ? "bg-[#D9FDD3] text-slate-900 border-emerald-200/80 rounded-tr-xs"
+                : "bg-white text-slate-900 border-slate-200/80 rounded-tl-xs"
             }">
-              ${voiceBadge}
+              ${voicePill}
               <p dir="auto" class="text-xs leading-relaxed whitespace-pre-wrap">${esc(m.text)}</p>
-              <div class="mt-1 flex items-center justify-end gap-1 text-[9px] ${isMerchant ? "text-emerald-200/70" : "text-slate-400"}">
+              <div class="mt-1 flex items-center justify-end gap-1 text-[9px] text-slate-500">
                 <span>${fmtTime(m.timestamp)}</span>
-                ${isMerchant ? "<span>✓✓ Approved</span>" : ""}
+                ${isMerchant ? `<span class="text-sky-600 font-bold">✓✓ Approved</span>` : ""}
               </div>
             </div>
           </div>
@@ -822,38 +1094,37 @@
       document.getElementById("count-resolved").textContent = resolved.length;
       document.getElementById("count-audit").textContent = audits.length;
 
-      // Update tab button styles
       ["pending", "resolved", "audit"].forEach(t => {
         const el = document.getElementById(`tab-${t}`);
         el.className = t === activeConsoleTab
-          ? "px-3 py-1 rounded-md bg-emerald-500/20 text-emerald-300 transition"
-          : "px-3 py-1 rounded-md text-slate-400 hover:text-white transition";
+          ? "px-3 py-1 rounded-md bg-white text-slate-900 shadow-2xs transition"
+          : "px-3 py-1 rounded-md text-slate-500 hover:text-slate-800 transition";
       });
 
       const body = document.getElementById("console-body");
 
       if (activeConsoleTab === "audit") {
         if (!audits.length) {
-          body.innerHTML = `<div class="text-center py-14 text-slate-500 text-xs">No human approval actions recorded yet. Approve or hold a card to populate the Rule 3 audit trail.</div>`;
+          body.innerHTML = `<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center text-xs text-slate-500">No human decisions logged yet. Every order approval, COD hold, hiring decision, and shift handover is recorded here.</div>`;
           return;
         }
-        body.innerHTML = audits.map(entry => {
-          const badgeColor = entry.decision.includes("HELD")
-            ? "bg-amber-500/20 text-amber-300 border-amber-500/40"
-            : entry.decision === "UPDATED"
-            ? "bg-sky-500/20 text-sky-300 border-sky-500/40"
-            : "bg-emerald-500/20 text-emerald-300 border-emerald-500/40";
+        body.innerHTML = audits.map(e => {
+          const pill = e.decision.includes("HELD") || e.decision.includes("REJECTED")
+            ? "bg-rose-50 text-rose-700 border-rose-200"
+            : e.decision.includes("HANDOVER") || e.decision.includes("ATTENDANCE") || e.decision.includes("UPDATED")
+            ? "bg-sky-50 text-sky-700 border-sky-200"
+            : "bg-emerald-50 text-emerald-700 border-emerald-200";
           return `
-            <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 flex items-start justify-between gap-3">
+            <div class="bg-white border border-slate-200 rounded-xl px-4 py-3 flex items-start justify-between gap-3 shadow-2xs">
               <div>
-                <div class="flex items-center gap-2 mb-1">
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${badgeColor}">${esc(entry.decision)}</span>
-                  <span class="text-[11px] font-mono text-slate-400">${esc(entry.action_id)}</span>
-                  ${entry.edited_by_human ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-300">Edited by Owner</span>` : ""}
+                <div class="flex items-center gap-2 mb-1 flex-wrap">
+                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md border ${pill}">${esc(e.decision)}</span>
+                  <span class="text-[11px] font-mono text-slate-400">${esc(e.action_id)}</span>
+                  ${e.edited_by_human ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-purple-50 text-purple-700 border border-purple-200">Edited by Human</span>` : ""}
                 </div>
-                <p class="text-xs text-slate-200">${esc(entry.summary)}</p>
+                <p class="text-xs text-slate-700 font-medium">${esc(e.summary)}</p>
               </div>
-              <span class="text-[10px] text-slate-500 shrink-0">${fmtTime(entry.timestamp)}</span>
+              <span class="text-[10px] text-slate-400 font-medium shrink-0">${fmtTime(e.timestamp)}</span>
             </div>
           `;
         }).join("");
@@ -863,21 +1134,22 @@
       const list = activeConsoleTab === "pending" ? pending : resolved;
       if (!list.length) {
         body.innerHTML = `
-          <div class="border border-dashed border-slate-800 rounded-2xl p-10 text-center">
-            <div class="text-2xl mb-2">${activeConsoleTab === "pending" ? "✨" : "📋"}</div>
-            <h3 class="text-sm font-bold text-slate-200 mb-1">
-              ${activeConsoleTab === "pending" ? "Action Queue Clear — Ready for Live Messages" : "No Resolved Cards Yet"}
+          <div class="bg-white border border-dashed border-slate-300 rounded-2xl p-12 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 text-xl flex items-center justify-center mx-auto mb-3">
+              ${activeConsoleTab === "pending" ? "✓" : "📋"}
+            </div>
+            <h3 class="text-sm font-extrabold text-slate-900 mb-1">
+              ${activeConsoleTab === "pending" ? "Approval Queue is Clear" : "No Resolved Cards Yet"}
             </h3>
-            <p class="text-xs text-slate-400 max-w-md mx-auto">
+            <p class="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
               ${activeConsoleTab === "pending"
-                ? "Click any Quick-Fire Scenario chip on the left WhatsApp simulator, type unscripted Roman Urdu / Urdu, speak via 🎤, or click 'Simulate +30 Days' to generate AI Action Cards."
-                : "Approved and held Action Cards will appear here with their final sent replies."}
+                ? "Pick a quick scenario on the left WhatsApp simulator, type any messy Roman Urdu/Urdu message, speak with 🎤, or click ⏩ +30d to trigger live Amazon Bedrock Action Cards."
+                : "Approved and held Action Cards appear here with full delivery timestamps."}
             </p>
           </div>
         `;
         return;
       }
-
       body.innerHTML = list.map(renderActionCard).join("");
     }
 
@@ -889,188 +1161,498 @@
       const isSupplier = card.card_type === "SUPPLIER_RESTOCK";
       const isRetention = card.card_type === "RETENTION_NUDGE";
       const isComplaint = a.intent === "COMPLAINT";
+      const blockedByRole = operatorRole === "staff" && isHighRisk;
 
-      // Zone 1: Card Theme & Header Badge
-      let borderClass = "border-slate-800";
-      let headerBadgeClass = "bg-emerald-500/15 text-emerald-300 border-emerald-500/30";
-      let headerLabel = `${a.intent || "ORDER"}`;
-
+      let accent = "border-l-emerald-500";
+      let tagStyle = "bg-emerald-50 text-emerald-800 border-emerald-200";
+      let tagLabel = `${a.intent || "ORDER"}`;
       if (isHighRisk) {
-        borderClass = "border-rose-500/50 shadow-lg shadow-rose-950/30";
-        headerBadgeClass = "bg-rose-500/20 text-rose-300 border-rose-500/40";
-        headerLabel = `⚠️ HIGH COD RISK • VERIFICATION REQUIRED`;
+        accent = "border-l-rose-500";
+        tagStyle = "bg-rose-50 text-rose-700 border-rose-200";
+        tagLabel = "HIGH COD RISK · VERIFY BEFORE DISPATCH";
       } else if (isSupplier) {
-        borderClass = "border-amber-500/50";
-        headerBadgeClass = "bg-amber-500/20 text-amber-300 border-amber-500/40";
-        headerLabel = `📦 LOW STOCK • SUPPLIER RESTOCK PO`;
+        accent = "border-l-amber-500";
+        tagStyle = "bg-amber-50 text-amber-800 border-amber-200";
+        tagLabel = "LOW STOCK · SUPPLIER RESTOCK PO";
       } else if (isRetention) {
-        borderClass = "border-sky-500/45";
-        headerBadgeClass = "bg-sky-500/20 text-sky-300 border-sky-500/40";
-        headerLabel = `🔁 RETENTION DUE • +${fmtPKR(a.base_value_pkr)} RECOVERABLE`;
+        accent = "border-l-sky-500";
+        tagStyle = "bg-sky-50 text-sky-800 border-sky-200";
+        tagLabel = `RETENTION DUE · +${fmtPKR(a.base_value_pkr)}`;
       } else if (isComplaint) {
-        borderClass = "border-amber-500/40";
-        headerBadgeClass = "bg-amber-500/15 text-amber-300 border-amber-500/30";
-        headerLabel = `🛟 CUSTOMER SUPPORT • COMPLAINT`;
+        accent = "border-l-amber-500";
+        tagStyle = "bg-amber-50 text-amber-800 border-amber-200";
+        tagLabel = "SUPPORT · PARCEL COMPLAINT";
       } else if (a.upsell_applied && a.upsell_lift_pkr > 0) {
-        borderClass = "border-emerald-500/40";
-        headerBadgeClass = "bg-emerald-500/20 text-emerald-300 border-emerald-500/40";
-        headerLabel = `✨ ${a.intent} • +${fmtPKR(a.upsell_lift_pkr)} UPSELL OPPORTUNITY`;
+        tagLabel = `${a.intent} · +${fmtPKR(a.upsell_lift_pkr)} UPSELL`;
       }
 
-      const aiPill = card.ai_source === "aws_bedrock"
-        ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-orange-500/15 text-orange-300 border border-orange-500/30">AWS Bedrock • ${Math.round((a.confidence_score || 0.92) * 100)}%</span>`
-        : `<span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">Local AI Engine • ${Math.round((a.confidence_score || 0.92) * 100)}%</span>`;
+      const aiTag = card.ai_source === "aws_bedrock"
+        ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-orange-50 text-orange-700 border border-orange-200">AWS Bedrock · ${Math.round((a.confidence_score || 0.92) * 100)}%</span>`
+        : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">Local AI · ${Math.round((a.confidence_score || 0.92) * 100)}%</span>`;
 
-      const statusBadge = !isPending
-        ? `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded ${card.status === "APPROVED" ? "bg-emerald-500/20 text-emerald-300" : "bg-slate-800 text-amber-300"}">${esc(card.status)}</span>`
-        : "";
+      const productChip = skuObj ? `${a.quantity}× ${skuObj.name}` : (isComplaint ? "Delivery Tracking" : "General Inquiry");
+      const stockChip = skuObj ? `${skuObj.stock} in stock` : "No stock change";
+      const stockTone = skuObj && skuObj.stock <= appState.guardrails.low_stock_threshold ? "text-amber-700" : "text-emerald-700";
+      const riskTone = isHighRisk ? "text-rose-700" : (a.cod_risk_flag === "MEDIUM" ? "text-amber-700" : "text-emerald-700");
 
-      // Zone 2: 4 Structured Metadata Chips
-      const productChip = skuObj
-        ? `${a.quantity}x ${skuObj.name} (${skuObj.sku})`
-        : (isComplaint ? "Order Support / Tracking" : "General Inquiry");
-
-      const stockChip = skuObj
-        ? `${skuObj.stock} in stock` + (skuObj.stock <= appState.guardrails.low_stock_threshold ? " (LOW!)" : "")
-        : "No stock impact";
-
-      const stockColor = skuObj && skuObj.stock <= appState.guardrails.low_stock_threshold
-        ? "text-amber-300"
-        : "text-emerald-300";
-
-      const riskColor = isHighRisk ? "text-rose-300" : (a.cod_risk_flag === "MEDIUM" ? "text-amber-300" : "text-emerald-300");
-
-      // Zone 4: HITL Controls
-      let actionBar = "";
+      let footer = "";
       if (isPending) {
-        const highRiskGate = isHighRisk ? `
-          <label class="flex items-center gap-2 mb-2.5 p-2.5 rounded-lg bg-rose-950/60 border border-rose-500/40 cursor-pointer">
-            <input
-              id="verify-${esc(card.action_id)}"
-              type="checkbox"
-              onchange="toggleHighRiskButton('${esc(card.action_id)}')"
-              class="w-4 h-4 accent-rose-500 rounded"
-            />
-            <span class="text-[11px] font-semibold text-rose-200">
-              Rule 3 Safety Gate: I have phone-verified ${esc(card.customer_name)} or confirmed JazzCash/EasyPaisa advance.
-            </span>
-          </label>
-        ` : "";
+        let gateHtml = "";
+        if (blockedByRole) {
+          gateHtml = `
+            <div class="mb-3 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-900 flex items-center justify-between gap-2">
+              <span>🔒 Track 4 Delegation Rule: Staff (Hamza) cannot approve High-Risk COD orders.</span>
+              <button onclick="document.getElementById('operator-role-select').value='owner'; setOperatorRole('owner')" class="px-2.5 py-1 rounded-lg bg-amber-600 text-white text-[11px] font-bold shrink-0">Switch to Owner</button>
+            </div>
+          `;
+        } else if (isHighRisk) {
+          gateHtml = `
+            <label class="flex items-center gap-2.5 mb-3 p-2.5 rounded-xl bg-rose-50 border border-rose-200 cursor-pointer">
+              <input id="verify-${esc(card.action_id)}" type="checkbox" onchange="toggleHighRiskButton('${esc(card.action_id)}')" class="w-4 h-4 accent-rose-600 rounded" />
+              <span class="text-xs font-semibold text-rose-900">Rule 3 Safety Gate: I have phone-verified ${esc(card.customer_name)} or confirmed JazzCash/EasyPaisa advance.</span>
+            </label>
+          `;
+        }
 
-        const approveLabel = isSupplier
-          ? `Approve Supplier PO (+${a.quantity} Units)`
-          : (isHighRisk ? "Verify & Send Confirmation" : "Approve & Send (WhatsApp)");
-
-        actionBar = `
-          <div class="pt-3 border-t border-slate-800/80">
-            ${highRiskGate}
+        const btnLabel = isSupplier ? `Approve Supplier PO (+${a.quantity} Units)` : (isHighRisk ? "Verify & Send Confirmation" : "Approve & Send");
+        footer = `
+          <div class="pt-3 border-t border-slate-100">
+            ${gateHtml}
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 <button
                   id="approve-btn-${esc(card.action_id)}"
                   onclick="approveCard('${esc(card.action_id)}')"
-                  ${isHighRisk ? "disabled" : ""}
-                  class="px-4 py-2 rounded-lg font-bold text-xs transition ${
+                  ${isHighRisk || blockedByRole ? "disabled" : ""}
+                  class="px-4 py-2 rounded-xl font-bold text-xs transition ${
                     isHighRisk
-                      ? "bg-amber-500 hover:bg-amber-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950"
-                      : "bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-md shadow-emerald-950/50"
+                      ? "bg-rose-600 hover:bg-rose-700 disabled:bg-slate-200 disabled:text-slate-400 text-white"
+                      : "bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs"
                   }"
                 >
-                  ✓ ${approveLabel}
+                  ✓ ${btnLabel}
                 </button>
-                <button
-                  onclick="rejectCard('${esc(card.action_id)}')"
-                  class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-rose-950/70 border border-slate-700 hover:border-rose-600/50 text-slate-200 hover:text-rose-200 font-semibold text-xs transition"
-                >
-                  ✕ Hold / Reject
+                <button onclick="rejectCard('${esc(card.action_id)}')" class="px-3.5 py-2 rounded-xl bg-white hover:bg-rose-50 border border-slate-300 hover:border-rose-300 text-slate-700 hover:text-rose-700 font-bold text-xs transition">
+                  Hold / Reject
                 </button>
               </div>
-              <span class="text-[10px] text-slate-500">🛡️ Human approval required before dispatch (Rule 3)</span>
+              <span class="text-[10px] font-medium text-slate-400">🛡️ Human-in-the-Loop enforced</span>
             </div>
           </div>
         `;
       } else {
-        actionBar = `
-          <div class="pt-2.5 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
-            <span>${card.status === "APPROVED" ? "✅ Approved & executed by owner" : "⏸️ Held — no message sent, stock untouched"}</span>
-            <span>${fmtTime(card.approved_at || card.held_at)}</span>
+        footer = `
+          <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold ${card.status === "APPROVED" ? "text-emerald-700" : "text-amber-700"}">
+            <span>${card.status === "APPROVED" ? "✓ Approved & executed by owner" : "⏸ Held — no message sent, inventory untouched"}</span>
+            <span class="text-slate-400 font-normal">${fmtTime(card.approved_at || card.held_at)}</span>
           </div>
         `;
       }
 
       return `
-        <article class="bg-slate-900/95 border ${borderClass} rounded-2xl p-4 space-y-3">
-          <!-- Zone 1: Header -->
+        <article class="bg-white border border-slate-200 border-l-4 ${accent} rounded-2xl p-4 shadow-xs space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full border ${headerBadgeClass}">
-                ${headerLabel}
-              </span>
-              <span class="text-xs font-bold text-white">${esc(card.customer_name)}</span>
-              <span class="text-[10px] text-slate-500">${fmtTime(card.created_at)}</span>
+              <span class="text-[10px] font-extrabold uppercase tracking-wide px-2.5 py-0.5 rounded-full border ${tagStyle}">${tagLabel}</span>
+              <span class="text-xs font-extrabold text-slate-900">${esc(card.customer_name)}</span>
+              <span class="text-[11px] text-slate-400">${fmtTime(card.created_at)}</span>
             </div>
             <div class="flex items-center gap-1.5">
-              ${card.is_voice ? `<span class="text-[10px] px-2 py-0.5 rounded bg-purple-500/15 text-purple-300 border border-purple-500/30">🎙️ Voice</span>` : ""}
-              ${aiPill}
-              ${statusBadge}
+              ${card.is_voice ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 border border-purple-200">🎙️ Voice</span>` : ""}
+              ${aiTag}
             </div>
           </div>
 
-          <!-- Owner 1-line summary + customer input quote -->
-          <div class="bg-slate-950/70 border border-slate-800/80 rounded-xl px-3 py-2 text-xs">
-            <div class="text-slate-200 font-semibold">${esc(a.owner_summary)}</div>
-            <div dir="auto" class="text-[11px] text-slate-400 mt-1 italic">"${esc(card.customer_message)}"</div>
+          <div class="bg-slate-50 border border-slate-200/70 rounded-xl px-3.5 py-2.5">
+            <div class="text-xs font-bold text-slate-800">${esc(a.owner_summary)}</div>
+            <div dir="auto" class="text-[11px] text-slate-500 mt-1">Customer: "${esc(card.customer_message)}"</div>
           </div>
 
-          <!-- Zone 2: 4 High-Density Entity Chips -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
-            <div class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5">
-              <div class="text-[9px] uppercase tracking-wider text-slate-500">Product & Qty</div>
-              <div class="font-semibold text-slate-100 truncate" title="${esc(productChip)}">${esc(productChip)}</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+            <div class="bg-slate-50 rounded-xl px-3 py-2 border border-slate-200/60">
+              <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400">Item & Qty</div>
+              <div class="font-bold text-slate-800 truncate" title="${esc(productChip)}">${esc(productChip)}</div>
             </div>
-            <div class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5">
-              <div class="text-[9px] uppercase tracking-wider text-slate-500">Destination</div>
-              <div class="font-semibold text-slate-100 truncate">${esc(a.detected_city || "—")}</div>
+            <div class="bg-slate-50 rounded-xl px-3 py-2 border border-slate-200/60">
+              <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400">City</div>
+              <div class="font-bold text-slate-800 truncate">${esc(a.detected_city || "—")}</div>
             </div>
-            <div class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5">
-              <div class="text-[9px] uppercase tracking-wider text-slate-500">Live Stock</div>
-              <div class="font-semibold ${stockColor}">${esc(stockChip)}</div>
+            <div class="bg-slate-50 rounded-xl px-3 py-2 border border-slate-200/60">
+              <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400">Live Stock</div>
+              <div class="font-bold ${stockTone}">${esc(stockChip)}</div>
             </div>
-            <div class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5">
-              <div class="text-[9px] uppercase tracking-wider text-slate-500">COD Risk Profile</div>
-              <div class="font-semibold ${riskColor}" title="${esc(a.cod_risk_reason)}">${esc(a.cod_risk_flag || "LOW")} RISK</div>
+            <div class="bg-slate-50 rounded-xl px-3 py-2 border border-slate-200/60">
+              <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400">COD Risk</div>
+              <div class="font-bold ${riskTone}" title="${esc(a.cod_risk_reason)}">${esc(a.cod_risk_flag || "LOW")} RISK</div>
             </div>
           </div>
 
-          <!-- Zone 3: Editable Draft Textarea -->
           <div>
             <div class="flex items-center justify-between mb-1">
-              <label for="draft-${esc(card.action_id)}" class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                ${isPending ? "Editable Roman Urdu / Urdu Draft Reply (Review before sending)" : "Final Reply"}
+              <label for="draft-${esc(card.action_id)}" class="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                ${isPending ? "Editable WhatsApp Draft (Roman Urdu / اردو)" : "Final Sent Message"}
               </label>
-              ${a.base_value_pkr > 0 ? `<span class="text-[10px] font-semibold text-emerald-300">Base: ${fmtPKR(a.base_value_pkr)}${a.upsell_lift_pkr > 0 ? ` + Upsell: ${fmtPKR(a.upsell_lift_pkr)}` : ""}</span>` : ""}
+              ${a.base_value_pkr > 0 ? `<span class="text-[11px] font-bold text-emerald-700 tabular-nums">Order: ${fmtPKR(a.base_value_pkr)}${a.upsell_lift_pkr > 0 ? ` + Upsell ${fmtPKR(a.upsell_lift_pkr)}` : ""}</span>` : ""}
             </div>
             <textarea
               id="draft-${esc(card.action_id)}"
               rows="3"
               dir="auto"
               ${!isPending ? "readonly" : ""}
-              class="w-full bg-slate-950 border border-slate-700/80 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-slate-100 leading-relaxed focus:outline-none ${!isPending ? "opacity-75" : ""}"
+              class="w-full bg-slate-50 focus:bg-white border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 rounded-xl px-3 py-2 text-xs text-slate-900 leading-relaxed focus:outline-none"
             >${esc(card.final_reply_sent || a.draft_reply_roman_urdu || "")}</textarea>
           </div>
 
-          <!-- Zone 4: HITL Action Bar -->
-          ${actionBar}
+          ${footer}
         </article>
       `;
     }
 
+    // =========================================================================
+    // Track 4 (People & Teams) Renderer
+    // =========================================================================
+    function renderTeamsWorkspace() {
+      ["hiring", "shifts", "training", "handover"].forEach(t => {
+        const el = document.getElementById(`t4-tab-${t}`);
+        el.className = t === activeTeamTab
+          ? "px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white transition shadow-2xs"
+          : "px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 transition";
+      });
+
+      const body = document.getElementById("teams-body");
+
+      // TAB 1: HIRING & SCREENING (RULE 3 SHOWCASE)
+      if (activeTeamTab === "hiring") {
+        const applicants = appState.applicants || [];
+        body.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Left: Incoming WhatsApp Job Applicant Simulator -->
+            <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4 h-fit">
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900">WhatsApp Hiring Intake</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Simulate an applicant messaging in Roman Urdu — Amazon Bedrock scores fit & drafts a reply, never auto-rejecting (Rule 3).</p>
+              </div>
+              <div class="flex gap-2">
+                <button type="button" onclick="fillApplicantPreset('strong')" class="flex-1 py-1.5 px-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-[11px] font-bold transition">
+                  Fill Strong Candidate
+                </button>
+                <button type="button" onclick="fillApplicantPreset('weak')" class="flex-1 py-1.5 px-2.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-800 text-[11px] font-bold transition">
+                  Fill Low-Fit Candidate
+                </button>
+              </div>
+              <form onsubmit="submitApplicant(event)" class="space-y-3">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Applicant Name [SYNTHETIC]</label>
+                  <input id="app-name" required placeholder="e.g. Nimra Iqbal" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs focus:bg-white focus:outline-none focus:border-emerald-500" />
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Role Applied For</label>
+                    <select id="app-role" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs focus:bg-white focus:outline-none focus:border-emerald-500">
+                      <option>WhatsApp Sales Operator</option>
+                      <option>Warehouse Packer & Stock Lead</option>
+                      <option>Delivery & Courier Coordinator</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">City</label>
+                    <input id="app-city" value="Islamabad" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs focus:bg-white focus:outline-none focus:border-emerald-500" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">WhatsApp Message (Roman Urdu / Urdu / English)</label>
+                  <textarea id="app-msg" required rows="4" dir="auto" placeholder="e.g. Assalam-o-Alaikum sir, maine 2 saal WhatsApp orders aur TCS booking ki hai, salary 32k..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs focus:bg-white focus:outline-none focus:border-emerald-500"></textarea>
+                </div>
+                <button id="btn-screen-app" type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition">
+                  Screen Applicant with AI
+                </button>
+              </form>
+            </div>
+
+            <!-- Right: AI-Screened Applicant Queue (Rule 3 Human Gate) -->
+            <div class="lg:col-span-7 space-y-4">
+              ${applicants.map(ap => {
+                const pending = ap.status === "PENDING_REVIEW";
+                const scoreColor = ap.fit_score >= 75 ? "bg-emerald-50 text-emerald-700 border-emerald-200" : (ap.fit_score >= 55 ? "bg-amber-50 text-amber-800 border-amber-200" : "bg-rose-50 text-rose-700 border-rose-200");
+                const barColor = ap.fit_score >= 75 ? "bg-emerald-500" : (ap.fit_score >= 55 ? "bg-amber-500" : "bg-rose-500");
+                return `
+                  <article class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
+                    <div class="flex flex-wrap items-start justify-between gap-2">
+                      <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                          <h4 class="text-sm font-extrabold text-slate-900">${esc(ap.name)}</h4>
+                          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${scoreColor}">AI Fit: ${ap.fit_score}% · ${esc(ap.recommendation.replace("_", " "))}</span>
+                          ${!pending ? `<span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full ${ap.status === "SHORTLISTED" ? "bg-emerald-600 text-white" : "bg-slate-200 text-slate-700"}">${esc(ap.status)}</span>` : ""}
+                        </div>
+                        <p class="text-xs text-slate-500 mt-0.5">${esc(ap.role)} · ${esc(ap.city)} · Expected: <strong class="text-slate-800">${fmtPKR(ap.expected_salary_pkr)}/mo</strong></p>
+                      </div>
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-500">${esc(ap.synthetic_tag || "[SYNTHETIC]")}</span>
+                    </div>
+
+                    <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                      <div class="h-full ${barColor} rounded-full" style="width:${ap.fit_score}%"></div>
+                    </div>
+
+                    <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70 space-y-1">
+                      <div class="text-xs font-bold text-slate-800">${esc(ap.ai_summary)}</div>
+                      <div class="text-[11px] text-slate-500">Experience: ${esc(ap.extracted_experience)}</div>
+                      <div dir="auto" class="text-[11px] text-slate-500 italic pt-1 border-t border-slate-200/70">"${esc(ap.message)}"</div>
+                    </div>
+
+                    <div>
+                      <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Editable Roman Urdu WhatsApp Reply</label>
+                      <textarea id="app-reply-${esc(ap.applicant_id)}" rows="2" dir="auto" ${!pending ? "readonly" : ""} class="w-full bg-slate-50 focus:bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-emerald-500">${esc(ap.final_reply_sent || ap.draft_reply_roman_urdu)}</textarea>
+                    </div>
+
+                    ${pending ? `
+                      <div class="pt-3 border-t border-slate-100 space-y-2.5">
+                        <label class="flex items-center gap-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200 cursor-pointer">
+                          <input id="reject-confirm-${esc(ap.applicant_id)}" type="checkbox" onchange="toggleRejectGate('${esc(ap.applicant_id)}')" class="w-4 h-4 accent-rose-600" />
+                          <span class="text-[11px] font-semibold text-amber-900">Rule 3 Hiring Safety Gate: I personally reviewed this applicant and approve sending a rejection message.</span>
+                        </label>
+                        <div class="flex flex-wrap items-center gap-2">
+                          <button onclick="decideApplicant('${esc(ap.applicant_id)}', 'SHORTLISTED')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition">
+                            ✓ Shortlist & Send Interview Invite
+                          </button>
+                          <button id="reject-btn-${esc(ap.applicant_id)}" disabled onclick="decideApplicant('${esc(ap.applicant_id)}', 'REJECTED')" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:bg-slate-200 disabled:text-slate-400 text-white font-bold text-xs transition">
+                            ✕ Reject Applicant (Rule 3 Checked)
+                          </button>
+                        </div>
+                      </div>
+                    ` : `
+                      <div class="pt-2 border-t border-slate-100 text-[11px] font-semibold text-slate-500">
+                        Decision recorded in Human Audit Log · ${fmtTime(ap.decided_at)}
+                      </div>
+                    `}
+                  </article>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // TAB 2: SHIFTS & ATTENDANCE
+      if (activeTeamTab === "shifts") {
+        const staff = appState.staff || [];
+        body.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900">Live Shifts, Attendance & Leave Requests</h3>
+                <p class="text-xs text-slate-500">Replaces paper registers & messy attendance WhatsApp groups — synced live to Amazon DynamoDB.</p>
+              </div>
+              <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">4 Synthetic Staff Members</span>
+            </div>
+            <div class="divide-y divide-slate-200">
+              ${staff.map(m => {
+                const statusMap = {
+                  ON_SHIFT: "bg-emerald-50 text-emerald-700 border-emerald-200",
+                  LATE: "bg-amber-50 text-amber-800 border-amber-200",
+                  LEAVE_PENDING: "bg-rose-50 text-rose-700 border-rose-200",
+                  ON_LEAVE: "bg-sky-50 text-sky-700 border-sky-200",
+                  OFF_SHIFT: "bg-slate-100 text-slate-600 border-slate-200",
+                };
+                const sStyle = statusMap[m.status] || statusMap.OFF_SHIFT;
+                return `
+                  <div class="p-4 lg:px-5 flex flex-wrap items-center justify-between gap-4 hover:bg-slate-50/70 transition">
+                    <div class="space-y-0.5 min-w-[220px]">
+                      <div class="flex items-center gap-2">
+                        <span class="text-sm font-extrabold text-slate-900">${esc(m.name)}</span>
+                        <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full border ${sStyle}">${esc(m.status.replace("_", " "))}</span>
+                      </div>
+                      <div class="text-xs text-slate-600 font-medium">${esc(m.role)} · ${esc(m.shift)}</div>
+                      <div class="text-[11px] text-slate-400">${esc(m.phone)} · Check-in: <strong class="text-slate-600">${esc(m.check_in_time || "—")}</strong> · Monthly: ${m.monthly_shifts_completed} shifts (${m.late_days} late)</div>
+                      ${m.leave_note ? `<div class="text-[11px] font-semibold text-rose-700 mt-1">📩 ${esc(m.leave_note)}</div>` : ""}
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                      ${m.status === "LEAVE_PENDING" ? `
+                        <button onclick="updateAttendance('${esc(m.staff_id)}', 'ON_LEAVE')" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold">✓ Approve Leave</button>
+                      ` : ""}
+                      <button onclick="updateAttendance('${esc(m.staff_id)}', 'ON_SHIFT')" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold">Check In</button>
+                      <button onclick="updateAttendance('${esc(m.staff_id)}', 'LATE')" class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-bold">Mark Late</button>
+                      <button onclick="updateAttendance('${esc(m.staff_id)}', 'OFF_SHIFT')" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-bold">End Shift</button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // TAB 3: ONBOARDING & ROMAN URDU SOP TRAINING COACH
+      if (activeTeamTab === "training") {
+        const staff = appState.staff || [];
+        const mods = appState.onboarding_modules || [];
+        const coachLog = appState.coach_history || [];
+        body.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Left: Staff Onboarding Checklists -->
+            <div class="lg:col-span-6 space-y-3">
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+                <h3 class="text-sm font-extrabold text-slate-900">Onboarding & Training Progress</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Tick modules as staff complete short Roman Urdu SOP checklists.</p>
+              </div>
+              ${staff.map(m => {
+                const done = (m.completed_modules || []).length;
+                const pct = Math.round((done / Math.max(1, mods.length)) * 100);
+                return `
+                  <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-2.5">
+                    <div class="flex items-center justify-between">
+                      <div>
+                        <div class="text-xs font-extrabold text-slate-900">${esc(m.name)} <span class="font-medium text-slate-500">· ${esc(m.role)}</span></div>
+                      </div>
+                      <span class="text-xs font-extrabold ${pct === 100 ? "text-emerald-700" : "text-amber-700"} tabular-nums">${pct}% (${done}/${mods.length})</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                      <div class="h-full ${pct === 100 ? "bg-emerald-500" : "bg-amber-500"} rounded-full transition-all" style="width:${pct}%"></div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
+                      ${mods.map(mod => {
+                        const checked = (m.completed_modules || []).includes(mod.id);
+                        return `
+                          <label class="flex items-start gap-2 p-2 rounded-lg border ${checked ? "bg-emerald-50/70 border-emerald-200" : "bg-slate-50 border-slate-200/80"} cursor-pointer text-[11px]">
+                            <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleOnboarding('${esc(m.staff_id)}', '${esc(mod.id)}')" class="mt-0.5 accent-emerald-600" />
+                            <div>
+                              <div class="font-bold text-slate-800 leading-tight">${esc(mod.title)}</div>
+                              <div class="text-[10px] text-slate-400">${esc(mod.duration)}</div>
+                            </div>
+                          </label>
+                        `;
+                      }).join("")}
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+
+            <!-- Right: AI Roman Urdu Staff Training Coach (Bedrock) -->
+            <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col gap-4 h-fit">
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900">AI Store SOP & Training Coach (Bedrock)</h3>
+                <p class="text-xs text-slate-500 mt-0.5">New hires ask operational questions in Roman Urdu instead of interrupting the owner 30 times a day.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-slate-600 shrink-0">Asking as:</span>
+                <select id="coach-staff-select" class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-semibold">
+                  ${staff.map(m => `<option value="${esc(m.staff_id)}">${esc(m.name)} (${esc(m.role)})</option>`).join("")}
+                </select>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button onclick="askCoach('bhai agar customer 20% discount mange to kya bolna hai?')" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 border border-slate-200 text-slate-700">20% discount rule?</button>
+                <button onclick="askCoach('agar kisi customer ke 3 COD returns hon to parcel bhej dein?')" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 border border-slate-200 text-slate-700">3 RTO buyer SOP?</button>
+                <button onclick="askCoach('glass serum bottle kaise pack karni hai aur toot jaye to kya karein?')" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 border border-slate-200 text-slate-700">Fragile packing SOP?</button>
+              </div>
+              <div class="flex gap-2">
+                <input id="coach-question" dir="auto" placeholder="Ask any store policy question in Roman Urdu or Urdu..." class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs focus:bg-white focus:outline-none focus:border-emerald-500" />
+                <button id="btn-ask-coach" onclick="askCoach()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shrink-0">Ask SOP Coach</button>
+              </div>
+              <div class="space-y-3 max-h-[380px] overflow-y-auto scroll-clean">
+                ${!coachLog.length ? `
+                  <div class="border border-dashed border-slate-300 rounded-xl p-6 text-center text-xs text-slate-400">
+                    Tap any sample question above or type a Roman Urdu question to see live Bedrock SOP coaching grounded in your real store guardrails!
+                  </div>
+                ` : coachLog.map(c => `
+                  <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[11px] font-extrabold text-slate-800">${esc(c.staff_name)} asked:</span>
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">${esc(c.policy_tag)}</span>
+                    </div>
+                    <p dir="auto" class="text-xs text-slate-600 italic">"${esc(c.question)}"</p>
+                    <div dir="auto" class="bg-white border border-emerald-200 rounded-lg p-2.5 text-xs text-slate-900 leading-relaxed font-medium">
+                      ${esc(c.answer_roman_urdu)}
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // TAB 4: SHIFT HANDOVER & KEEPING THE TEAM ON THE SAME PAGE
+      const pendingHo = appState.pending_handover;
+      const broadcasts = appState.team_broadcasts || [];
+      body.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Left: AI Handover Generator + Rule 3 Approval -->
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4 h-fit">
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900">AI Shift Handover Brief (Amazon Bedrock)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Reads live confirmed COD parcels, held high-risk buyers, low-stock SKUs & staff attendance to keep incoming shifts 100% aligned.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Outgoing Shift</label>
+                <select id="ho-from" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold">
+                  <option>Morning Shift (Hamza)</option>
+                  <option>Warehouse Shift (Faisal)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Incoming Shift</label>
+                <select id="ho-to" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold">
+                  <option>Evening Shift (Sana & Riders)</option>
+                  <option>Next Morning Opening Team</option>
+                </select>
+              </div>
+            </div>
+            <button id="btn-gen-handover" onclick="generateHandover()" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shadow-xs transition">
+              ✨ Generate AI Shift Handover Brief
+            </button>
+
+            ${pendingHo ? `
+              <div class="p-4 rounded-2xl bg-sky-50/70 border border-sky-200 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-800">Draft Ready · Rule 3 Review Required</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-white text-slate-600 border border-sky-200">${pendingHo.ai_source === "aws_bedrock" ? "AWS Bedrock" : "Local AI"}</span>
+                </div>
+                <input id="ho-draft-title" value="${esc(pendingHo.title)}" class="w-full bg-white border border-sky-200 rounded-lg px-3 py-1.5 text-xs font-bold text-slate-900" />
+                <textarea id="ho-draft-text" rows="5" dir="auto" class="w-full bg-white border border-sky-200 rounded-xl px-3 py-2 text-xs text-slate-800 leading-relaxed">${esc(pendingHo.brief_roman_urdu)}</textarea>
+                <button onclick="approveHandover()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition">
+                  ✓ Approve & Broadcast to Team WhatsApp Group
+                </button>
+              </div>
+            ` : ""}
+          </div>
+
+          <!-- Right: Live Team Notice Board -->
+          <div class="lg:col-span-6 space-y-3">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900">Team Notice Board (Approved Broadcasts)</h3>
+                <p class="text-xs text-slate-500">Every shift stays on the same page with timestamped briefs.</p>
+              </div>
+              <span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">${broadcasts.length} sent</span>
+            </div>
+            ${broadcasts.map(b => `
+              <article class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold text-slate-900">${esc(b.title)}</span>
+                  <span class="text-[10px] font-semibold text-slate-400">${fmtTime(b.sent_at)}</span>
+                </div>
+                <p dir="auto" class="text-xs text-slate-700 leading-relaxed whitespace-pre-wrap bg-slate-50 p-3 rounded-xl border border-slate-200/70">${esc(b.text)}</p>
+                <div class="text-[10px] font-bold text-emerald-700">✓ Approved & Broadcast by ${esc(b.approved_by || "Store Owner")}</div>
+              </article>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // Operations Drawer Renderer
+    // =========================================================================
     function renderDrawer() {
       ["inventory", "guardrails", "dispatch"].forEach(t => {
         const el = document.getElementById(`dtab-${t}`);
         el.className = t === activeDrawerTab
-          ? "pb-2.5 border-b-2 border-emerald-400 text-emerald-300"
-          : "pb-2.5 border-b-2 border-transparent text-slate-400 hover:text-white";
+          ? "pb-2.5 border-b-2 border-emerald-600 text-emerald-700"
+          : "pb-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-900";
       });
 
       const content = document.getElementById("drawer-content");
@@ -1078,33 +1660,27 @@
       if (activeDrawerTab === "inventory") {
         const lowCut = appState.guardrails.low_stock_threshold;
         content.innerHTML = `
-          <div class="space-y-2.5">
-            <div class="text-xs text-slate-400 mb-3">
-              Live DynamoDB / local inventory. Stock decrements automatically upon human order approval and triggers a Supplier Restock Card when stock reaches ≤ ${lowCut} units.
-            </div>
+          <div class="space-y-3">
+            <p class="text-xs text-slate-500">Live inventory synced to Amazon DynamoDB. Drops automatically on order approval; triggers a Supplier Restock PO card at ≤ ${lowCut} units.</p>
             ${appState.catalog.map(s => {
               const margin = s.price_pkr - s.cogs_pkr;
-              const stockClass = s.stock <= lowCut
-                ? "bg-amber-500/20 text-amber-300 border-amber-500/40"
-                : "bg-emerald-500/15 text-emerald-300 border-emerald-500/30";
+              const pill = s.stock <= lowCut ? "bg-amber-100 text-amber-900 border-amber-300" : "bg-emerald-50 text-emerald-800 border-emerald-200";
               return `
-                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                <div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-2xs">
                   <div class="flex items-start justify-between gap-2">
                     <div>
                       <div class="flex items-center gap-2">
-                        <span class="text-[10px] font-mono text-slate-400">${esc(s.sku)}</span>
-                        <span class="text-xs font-bold text-white">${esc(s.name)}</span>
+                        <span class="text-[10px] font-mono font-bold text-slate-400">${esc(s.sku)}</span>
+                        <span class="text-xs font-extrabold text-slate-900">${esc(s.name)}</span>
                       </div>
-                      <div class="text-[11px] text-slate-400 mt-0.5">
-                        Price: <strong class="text-slate-200">${fmtPKR(s.price_pkr)}</strong> • COGS: ${fmtPKR(s.cogs_pkr)} • Margin: <span class="text-emerald-400">${fmtPKR(margin)}</span> • Cycle: ${s.replenishment_days}d
+                      <div class="text-[11px] text-slate-500 mt-0.5 tabular-nums">
+                        Price: <strong class="text-slate-800">${fmtPKR(s.price_pkr)}</strong> · COGS: ${fmtPKR(s.cogs_pkr)} · Margin: <strong class="text-emerald-700">${fmtPKR(margin)}</strong> · Cycle: ${s.replenishment_days}d
                       </div>
                     </div>
-                    <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg border shrink-0 ${stockClass}">
-                      ${s.stock} left
-                    </span>
+                    <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg border shrink-0 tabular-nums ${pill}">${s.stock} left</span>
                   </div>
-                  <div class="mt-2 text-[11px] text-sky-300/90 bg-sky-500/10 border border-sky-500/20 rounded-lg px-2.5 py-1">
-                    💡 Upsell: ${esc(s.upsell_offer)}
+                  <div class="mt-2 text-[11px] font-medium text-sky-800 bg-sky-50 border border-sky-200/70 rounded-lg px-2.5 py-1">
+                    💡 ${esc(s.upsell_offer)}
                   </div>
                 </div>
               `;
@@ -1118,72 +1694,62 @@
         const g = appState.guardrails;
         content.innerHTML = `
           <form onsubmit="saveGuardrails(event)" class="space-y-4">
-            <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-200">
-              Changes here persist to DynamoDB and are injected <strong>live</strong> into Amazon Bedrock's system prompt on the very next customer message.
+            <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 font-medium">
+              Saved straight to DynamoDB and injected <strong>live</strong> into Amazon Bedrock's system prompt & Staff SOP Coach.
             </div>
-
             <div>
-              <label class="block text-xs font-semibold text-slate-200 mb-1">Maximum Upsell Discount (%)</label>
-              <input id="g-max-disc" type="number" min="0" max="50" value="${g.max_discount_pct}" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white" />
-              <p class="text-[11px] text-slate-400 mt-1">Hard ceiling preventing AI from promising unauthorized discounts (default: 15%).</p>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Maximum Upsell Discount (%)</label>
+              <input id="g-max-disc" type="number" min="0" max="50" value="${g.max_discount_pct}" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold" />
             </div>
-
             <div>
-              <label class="block text-xs font-semibold text-slate-200 mb-1">High COD Risk Cutoff (Past RTO Returns)</label>
-              <input id="g-cod-cutoff" type="number" min="1" max="10" value="${g.cod_risk_threshold}" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white" />
-              <p class="text-[11px] text-slate-400 mt-1">Buyers with ≥ this many past COD refusals trigger the mandatory Rule 3 safety gate (default: 2).</p>
+              <label class="block text-xs font-bold text-slate-700 mb-1">High COD Risk Cutoff (Past RTO Returns)</label>
+              <input id="g-cod-cutoff" type="number" min="1" max="10" value="${g.cod_risk_threshold}" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold" />
             </div>
-
             <div>
-              <label class="block text-xs font-semibold text-slate-200 mb-1">Free COD Shipping Threshold (PKR)</label>
-              <input id="g-free-ship" type="number" min="500" max="20000" step="100" value="${g.free_shipping_threshold_pkr}" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white" />
+              <label class="block text-xs font-bold text-slate-700 mb-1">Free COD Shipping Threshold (PKR)</label>
+              <input id="g-free-ship" type="number" min="500" max="20000" step="100" value="${g.free_shipping_threshold_pkr}" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold" />
             </div>
-
             <div>
-              <label class="block text-xs font-semibold text-slate-200 mb-1">Low-Stock Supplier Alert Threshold (Units)</label>
-              <input id="g-low-stock" type="number" min="1" max="30" value="${g.low_stock_threshold}" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white" />
-              <p class="text-[11px] text-slate-400 mt-1">Auto-drafts a Supplier Restock PO card when SKU inventory drops to or below this level (default: 6).</p>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Low-Stock Supplier Alert Threshold (Units)</label>
+              <input id="g-low-stock" type="number" min="1" max="30" value="${g.low_stock_threshold}" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold" />
             </div>
-
-            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">
-              Save Guardrails Live
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition">
+              Save Live Guardrails
             </button>
           </form>
         `;
         return;
       }
 
-      // Tab 3: Ready-to-Ship COD Dispatch Log
       const orders = appState.dispatch_orders || [];
       content.innerHTML = `
         <div class="space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <p class="text-xs text-slate-400">Approved orders ready for TCS / Leopards / PostEx dispatch.</p>
+            <p class="text-xs text-slate-500">Ready-to-ship parcels for TCS / Leopards / PostEx.</p>
             <div class="flex gap-1.5 shrink-0">
-              <button onclick="copyDispatchText()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200">📋 Copy</button>
-              <button onclick="exportDispatchCSV()" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-xs font-semibold text-emerald-300">⬇ Export CSV</button>
+              <button onclick="copyDispatchText()" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-xs font-bold text-slate-700">📋 Copy</button>
+              <button onclick="exportDispatchCSV()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white">⬇ CSV</button>
             </div>
           </div>
           ${!orders.length ? `
-            <div class="border border-dashed border-slate-800 rounded-xl p-8 text-center text-xs text-slate-500">
-              No confirmed COD parcels yet. Approve an order card to generate a dispatch slip automatically!
+            <div class="bg-white border border-dashed border-slate-300 rounded-xl p-8 text-center text-xs text-slate-400">
+              No confirmed COD orders yet. Approve an order card to generate a dispatch slip automatically!
             </div>
           ` : orders.map(o => `
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs space-y-1">
+            <div class="bg-white border border-slate-200 rounded-xl p-3.5 text-xs space-y-1 shadow-2xs">
               <div class="flex items-center justify-between">
-                <span class="font-mono font-bold text-emerald-400">${esc(o.dispatch_id)}</span>
-                <span class="font-extrabold text-white">COD: ${fmtPKR(o.cod_amount_pkr)}</span>
+                <span class="font-mono font-bold text-emerald-700">${esc(o.dispatch_id)}</span>
+                <span class="font-extrabold text-slate-900 tabular-nums">COD: ${fmtPKR(o.cod_amount_pkr)}</span>
               </div>
-              <div class="font-semibold text-slate-200">${esc(o.customer_name)} • ${esc(o.city)}</div>
-              <div class="text-slate-400">${esc(o.customer_phone)} • ${o.quantity}x ${esc(o.product_name)} (${esc(o.sku)})</div>
-              <div class="text-[10px] text-slate-500">Shipping: ${o.shipping_pkr === 0 ? "FREE" : fmtPKR(o.shipping_pkr)} • Upsell: ${o.upsell_added ? "Yes" : "No"}</div>
+              <div class="font-bold text-slate-800">${esc(o.customer_name)} · ${esc(o.city)}</div>
+              <div class="text-slate-500">${esc(o.customer_phone)} · ${o.quantity}× ${esc(o.product_name)} (${esc(o.sku)})</div>
+              <div class="text-[10px] text-slate-400">Shipping: ${o.shipping_pkr === 0 ? "FREE" : fmtPKR(o.shipping_pkr)} · Upsell: ${o.upsell_added ? "Yes" : "No"}</div>
             </div>
           `).join("")}
         </div>
       `;
     }
 
-    // Boot
     fetchState();
   </script>
 </body>

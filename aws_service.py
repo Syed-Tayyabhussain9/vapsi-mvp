@@ -171,6 +171,12 @@ class VapsiAWSService:
                     batch.put_item(Item=_to_ddb({"pk": "DISPATCH", "sk": order["dispatch_id"], **order}))
                 for entry in state["audit_log"]:
                     batch.put_item(Item=_to_ddb({"pk": "AUDIT", "sk": entry["audit_id"], **entry}))
+                for member in state.get("staff", []):
+                    batch.put_item(Item=_to_ddb({"pk": "STAFF", "sk": member["staff_id"], **member}))
+                for app_item in state.get("applicants", []):
+                    batch.put_item(Item=_to_ddb({"pk": "APPLICANT", "sk": app_item["applicant_id"], **app_item}))
+                for brd in state.get("team_broadcasts", []):
+                    batch.put_item(Item=_to_ddb({"pk": "BROADCAST", "sk": brd["broadcast_id"], **brd}))
             self.storage_mode = "dynamodb"
             self.last_aws_error = None
             return True
@@ -199,6 +205,9 @@ class VapsiAWSService:
                 dispatches: list[dict] = []
                 audits: list[dict] = []
                 chats_loaded: dict[str, list[dict]] = {}
+                staff_map: dict[str, dict] = {}
+                applicant_map: dict[str, dict] = {}
+                broadcasts: list[dict] = []
 
                 for raw in items:
                     pk = raw.get("pk", "")
@@ -219,6 +228,12 @@ class VapsiAWSService:
                         dispatches.append(clean)
                     elif pk == "AUDIT":
                         audits.append(clean)
+                    elif pk == "STAFF":
+                        staff_map[sk] = clean
+                    elif pk == "APPLICANT":
+                        applicant_map[sk] = clean
+                    elif pk == "BROADCAST":
+                        broadcasts.append(clean)
                     elif pk.startswith("CHAT#"):
                         cid = pk.split("#", 1)[1]
                         chats_loaded.setdefault(cid, []).append(clean)
@@ -227,6 +242,17 @@ class VapsiAWSService:
                     state["catalog"] = [catalog_map[k] for k in sorted(catalog_map.keys())]
                 if customer_map:
                     state["customers"] = [customer_map[k] for k in sorted(customer_map.keys())]
+                if staff_map:
+                    state["staff"] = [staff_map[k] for k in sorted(staff_map.keys())]
+                if applicant_map:
+                    state["applicants"] = sorted(
+                        applicant_map.values(),
+                        key=lambda a: a.get("created_at", ""),
+                        reverse=True,
+                    )
+                if broadcasts:
+                    broadcasts.sort(key=lambda b: b.get("sent_at", ""), reverse=True)
+                    state["team_broadcasts"] = broadcasts
                 if actions:
                     actions.sort(key=lambda a: a.get("created_at", ""), reverse=True)
                     state["actions"] = actions
@@ -283,6 +309,18 @@ class VapsiAWSService:
     def persist_audit(self, entry: dict[str, Any]) -> None:
         self._save_local()
         self._ddb_put("AUDIT", entry["audit_id"], entry)
+
+    def persist_staff(self, staff_member: dict[str, Any]) -> None:
+        self._save_local()
+        self._ddb_put("STAFF", staff_member["staff_id"], staff_member)
+
+    def persist_applicant(self, applicant: dict[str, Any]) -> None:
+        self._save_local()
+        self._ddb_put("APPLICANT", applicant["applicant_id"], applicant)
+
+    def persist_broadcast(self, broadcast: dict[str, Any]) -> None:
+        self._save_local()
+        self._ddb_put("BROADCAST", broadcast["broadcast_id"], broadcast)
 
     def reset_demo_state(self) -> dict[str, Any]:
         """Reset synthetic demo store cleanly (both local cache & DynamoDB)."""
@@ -811,3 +849,156 @@ Return ONLY valid JSON:
                 ),
             },
         }
+
+    # ------------------------------------------------------------------
+    # Track 04: People & Teams — Hiring, Training Coach & Shift Handover
+    # ------------------------------------------------------------------
+
+    def screen_job_applicant(
+        self,
+        name: str,
+        role: str,
+        city: str,
+        message: str,
+    ) -> tuple[dict[str, Any], str]:
+        """Screen a Roman Urdu/Urdu/English job applicant via Bedrock (never auto-rejects — Rule 3)."""
+        system_prompt = """You are Vapsi People & Teams AI assisting a Pakistani SMB owner (GlowPK Naturals) with hiring over WhatsApp.
+Screen incoming Roman Urdu, Urdu, or English job applications fairly and concisely.
+Typical SMB budget: PKR 25,000 - 40,000/month full-time.
+IMPORTANT (Rule 3): NEVER auto-reject or auto-hire; only provide a fit score, objective summary, and a polite Roman Urdu draft reply for the owner to approve.
+Return ONLY valid JSON:
+{
+  "fit_score": number (0-100),
+  "recommendation": "STRONG_FIT" | "MODERATE_FIT" | "LOW_FIT",
+  "extracted_experience": "short string",
+  "expected_salary_pkr": number,
+  "ai_summary": "1-2 sentence objective English assessment for the owner",
+  "draft_reply_roman_urdu": "Polite Roman Urdu reply (either interview invite if fit>=65, or respectful hold/decline draft if fit<65)"
+}"""
+        user_prompt = f"Applicant: {name} | Applying for: {role} | City: {city}\nWhatsApp Application Message: {message}"
+        parsed, source = self._invoke_bedrock_json(system_prompt, user_prompt)
+        if parsed and "draft_reply_roman_urdu" in parsed:
+            score = max(10, min(99, int(parsed.get("fit_score") or 70)))
+            rec = str(parsed.get("recommendation") or ("STRONG_FIT" if score >= 75 else ("MODERATE_FIT" if score >= 55 else "LOW_FIT"))).upper()
+            return {
+                "fit_score": score,
+                "recommendation": rec,
+                "extracted_experience": str(parsed.get("extracted_experience") or "Reviewed from WhatsApp message"),
+                "expected_salary_pkr": int(parsed.get("expected_salary_pkr") or 30000),
+                "ai_summary": str(parsed.get("ai_summary") or "Candidate screened by Amazon Bedrock."),
+                "draft_reply_roman_urdu": str(parsed["draft_reply_roman_urdu"]),
+            }, source
+
+        # Smart local fallback
+        lower = message.lower()
+        has_exp = any(w in lower for w in ["saal", "year", "experience", "whatsapp", "tcs", "leopards", "packing", "rider", "delivery", "orders"])
+        is_part_time = any(w in lower for w in ["4 ghante", "part time", "part-time", "sirf 3", "sirf 4"])
+        sal_match = re.search(r"(\d{2})\s*k|\b(\d{5})\b", lower)
+        salary = 32000
+        if sal_match:
+            salary = int(sal_match.group(1)) * 1000 if sal_match.group(1) else int(sal_match.group(2))
+        score = 84 if (has_exp and not is_part_time and salary <= 40000) else (44 if (is_part_time or salary > 45000) else 68)
+        rec = "STRONG_FIT" if score >= 75 else ("MODERATE_FIT" if score >= 55 else "LOW_FIT")
+        first = name.split()[0]
+        reply = (
+            f"Assalam-o-Alaikum {first}! Aap ka {role} ke liye message mila. Aap ka profile acha laga — kya aap kal dopehar 2 baje 15-minute interview call ke liye available hain?"
+            if score >= 65
+            else f"Assalam-o-Alaikum {first}! Apply karne ka shukriya. Filhaal humein full-time {role} (Rs. 25k–38k range) chahiye, lekin hum aap ka contact future opening ke liye save rakh rahe hain."
+        )
+        return {
+            "fit_score": score,
+            "recommendation": rec,
+            "extracted_experience": "Relevant D2C/ops keywords detected" if has_exp else "Entry-level / general applicant",
+            "expected_salary_pkr": salary,
+            "ai_summary": f"Fit {score}/100 for {role} in {city} (Expected Rs. {salary:,}). Owner review required before replying or rejecting (Rule 3).",
+            "draft_reply_roman_urdu": reply,
+        }, "local_fallback"
+
+    def answer_staff_training_question(self, staff_name: str, role: str, question: str) -> tuple[dict[str, Any], str]:
+        """Answer a staff member's SOP/onboarding question in clear Roman Urdu grounded in live store guardrails."""
+        g = self.state["guardrails"]
+        catalog_brief = [{"sku": s["sku"], "name": s["name"], "price_pkr": s["price_pkr"], "stock": s["stock"], "upsell": s["upsell_offer"]} for s in self.state["catalog"]]
+        system_prompt = f"""You are Vapsi Staff Training Coach for GlowPK Naturals (Pakistani D2C skincare store).
+Answer the staff member's operational or policy question in clear, practical, friendly Roman Urdu (or Urdu if asked in Urdu) based strictly on live store rules:
+- Max Discount Allowed: {g['max_discount_pct']}% (NEVER approve more without Owner sign-off)
+- Standard COD Shipping: Rs. {g['standard_shipping_pkr']} (FREE on orders >= Rs. {g['free_shipping_threshold_pkr']})
+- High COD Risk Rule: Customers with >= {g['cod_risk_threshold']} past RTO returns MUST be phone-verified or pay Rs. 500 JazzCash/EasyPaisa advance before dispatch
+- Low Stock Alert: Notify owner if any SKU drops to <= {g['low_stock_threshold']} units
+- Fragile Packing SOP: Double bubble-wrap all glass serum bottles (SKU-01, SKU-07) and tape dropper caps tightly
+- Damaged/Late Parcel SOP: Apologize politely, verify order phone/tracking ID, escalate courier ticket within 15 mins; offer free replacement after photo proof
+LIVE CATALOG: {json.dumps(catalog_brief, ensure_ascii=False)}
+Return ONLY valid JSON:
+{{
+  "answer_roman_urdu": "Clear step-by-step Roman Urdu answer (2-4 sentences)",
+  "policy_tag": "Short English policy tag e.g. 'Discount Guardrail' or 'COD Risk SOP'"
+}}"""
+        user_prompt = f"Staff Member: {staff_name} ({role})\nQuestion: {question}"
+        parsed, source = self._invoke_bedrock_json(system_prompt, user_prompt)
+        if parsed and "answer_roman_urdu" in parsed:
+            return {
+                "answer_roman_urdu": str(parsed["answer_roman_urdu"]),
+                "policy_tag": str(parsed.get("policy_tag") or "Store SOP"),
+            }, source
+
+        q = question.lower()
+        if "discount" in q or "kam" in q or "%" in q:
+            ans = f"Store guardrail ke mutabiq maximum discount sirf {g['max_discount_pct']}% tak allowed hai. Agar customer zyada discount mange to unhein bundle offer ya Rs. {g['free_shipping_threshold_pkr']:,} par FREE delivery pitch karein — {g['max_discount_pct']}% se zyada discount sirf Owner approve kar sakte hain."
+            tag = f"Max {g['max_discount_pct']}% Discount Guardrail"
+        elif "cod" in q or "rto" in q or "return" in q or "fake" in q:
+            ans = f"Jis customer ke {g['cod_risk_threshold']} ya us se zyada past COD returns hon, unka parcel bina phone verification ya Rs. 500 JazzCash/EasyPaisa advance ke dispatch nahi karna. Card ko Hold karein ya Owner escalation mark karein."
+            tag = "COD Fraud & RTO SOP"
+        elif "pack" in q or "toot" in q or "serum" in q or "damage" in q:
+            ans = "Glass serum bottles (Vitamin C, Retinol) ko hamesha double bubble-wrap karein aur cap ko tape se seal karein. Agar customer ko damaged parcel mile to photo proof le kar maazrat karein aur free replacement request Owner approval ke liye queue karein."
+            tag = "Fragile Packing & Replacement SOP"
+        else:
+            ans = f"GlowPK Naturals SOP: Standard COD shipping Rs. {g['standard_shipping_pkr']} hai (Rs. {g['free_shipping_threshold_pkr']:,}+ par FREE), max discount {g['max_discount_pct']}%, aur {g['cod_risk_threshold']}+ RTO wale buyers par phone verification lazmi hai. Kisi bhi risky decision se pehle Owner se confirm karein."
+            tag = "General Store SOP"
+        return {"answer_roman_urdu": ans, "policy_tag": tag}, "local_fallback"
+
+    def generate_shift_handover_brief(self, from_shift: str, to_shift: str) -> tuple[dict[str, Any], str]:
+        """Generate a live Roman Urdu team shift handover brief using live DynamoDB ops & staff state."""
+        g = self.state["guardrails"]
+        low_skus = [f"{s['name']} ({s['stock']} left)" for s in self.state["catalog"] if s["stock"] <= g["low_stock_threshold"] + 3]
+        pending_high = sum(1 for a in self.state["actions"] if a["status"] == "PENDING_APPROVAL" and a["analysis"].get("cod_risk_flag") == "HIGH")
+        pending_total = sum(1 for a in self.state["actions"] if a["status"] == "PENDING_APPROVAL")
+        staff_summary = [f"{m['name']} ({m['role']}: {m['status']})" for m in self.state.get("staff", [])]
+        m = self.state["metrics"]
+
+        snapshot = {
+            "orders_confirmed": m["orders_processed"],
+            "cod_parcels_ready": len(self.state["dispatch_orders"]),
+            "pending_action_cards": pending_total,
+            "pending_high_risk_cod": pending_high,
+            "low_stock_watch": low_skus,
+            "staff_attendance": staff_summary,
+            "pending_applicants": sum(1 for a in self.state.get("applicants", []) if a["status"] == "PENDING_REVIEW"),
+        }
+
+        system_prompt = """You are Vapsi Team Ops AI writing a concise, actionable Roman Urdu Shift Handover WhatsApp Brief so the incoming Pakistani SMB shift stays 100% aligned with the outgoing shift.
+Return ONLY valid JSON:
+{
+  "title": "Short English title e.g. 'Morning -> Evening Shift Handover'",
+  "brief_roman_urdu": "Crisp 4-5 bullet Roman Urdu WhatsApp message covering confirmed COD parcels, held high-risk orders, low stock watch, and staff status."
+}"""
+        user_prompt = f"From: {from_shift} -> To: {to_shift}\nLive Store Snapshot: {json.dumps(snapshot, ensure_ascii=False)}"
+        parsed, source = self._invoke_bedrock_json(system_prompt, user_prompt)
+        if parsed and "brief_roman_urdu" in parsed:
+            return {
+                "title": str(parsed.get("title") or f"{from_shift} → {to_shift} Handover"),
+                "brief_roman_urdu": str(parsed["brief_roman_urdu"]),
+                "snapshot": snapshot,
+            }, source
+
+        low_str = ", ".join(low_skus) if low_skus else "Sab SKUs healthy stock mein hain"
+        brief = (
+            f"Assalam-o-Alaikum {to_shift} Team! Shift Handover Update:\n"
+            f"• Dispatch Ready: {len(self.state['dispatch_orders'])} confirmed COD parcels packing ke liye ready hain.\n"
+            f"• Pending Queue: {pending_total} customer cards pending hain ({pending_high} High COD Risk — bina phone verification dispatch nahi karne).\n"
+            f"• Stock Watch: {low_str}.\n"
+            f"• Team Status: {', '.join(staff_summary)}."
+        )
+        return {
+            "title": f"{from_shift} → {to_shift} Shift Handover",
+            "brief_roman_urdu": brief,
+            "snapshot": snapshot,
+        }, "local_fallback"

@@ -2,6 +2,11 @@
 Synthetic Pakistani SMB dataset for Vapsi — AWSome Build Hackathon 1.0.
 ALL RECORDS ARE 100% SYNTHETIC [SYNTHETIC DATA] — NO REAL PERSONAL INFORMATION (Rule 4).
 Store Profile: GlowPK Naturals — Synthetic Demo Store (Pakistani D2C Skincare & Wellness).
+Covers ALL 4 Tracks:
+- Track 01: Orders & Operations
+- Track 02: Customers
+- Track 03: Growth
+- Track 04: People & Teams (Hiring, Onboarding, Shifts & Attendance, Training, Team Sync)
 """
 
 from copy import deepcopy
@@ -209,6 +214,112 @@ INITIAL_CUSTOMERS = [
     },
 ]
 
+# ----------------------------------------------------------------------
+# Track 04: People & Teams — Synthetic Staff, Onboarding & Applicants
+# ----------------------------------------------------------------------
+
+ONBOARDING_MODULES = [
+    {"id": "MOD-1", "title": "COD Fraud & RTO Phone-Check SOP", "duration": "4 min (Roman Urdu)"},
+    {"id": "MOD-2", "title": "Bubble-Wrap Glass Serum Packing Guide", "duration": "3 min (Visual)"},
+    {"id": "MOD-3", "title": "Max 15% Discount & Bundle Pricing Rules", "duration": "5 min (SOP)"},
+    {"id": "MOD-4", "title": "Handling Angry / Delayed Parcel Chats", "duration": "4 min (Scripts)"},
+]
+
+INITIAL_STAFF = [
+    {
+        "staff_id": "STF-01",
+        "name": "Hamza Farooq",
+        "role": "WhatsApp Sales Operator",
+        "shift": "Morning (9:00 AM – 5:00 PM)",
+        "phone": "+92-300-0000201",
+        "status": "ON_SHIFT",
+        "check_in_time": "09:04 AM",
+        "monthly_shifts_completed": 19,
+        "late_days": 1,
+        "completed_modules": ["MOD-1", "MOD-2", "MOD-3", "MOD-4"],
+        "synthetic_tag": "[SYNTHETIC DATA]",
+    },
+    {
+        "staff_id": "STF-02",
+        "name": "Sana Tariq",
+        "role": "Evening Chat & Retention Agent",
+        "shift": "Evening (5:00 PM – 12:00 AM)",
+        "phone": "+92-300-0000202",
+        "status": "ON_SHIFT",
+        "check_in_time": "04:58 PM",
+        "monthly_shifts_completed": 14,
+        "late_days": 0,
+        "completed_modules": ["MOD-1", "MOD-3"],
+        "synthetic_tag": "[SYNTHETIC DATA]",
+    },
+    {
+        "staff_id": "STF-03",
+        "name": "Faisal Mehmood",
+        "role": "Warehouse Packer & Stock Lead",
+        "shift": "Day (10:00 AM – 6:00 PM)",
+        "phone": "+92-300-0000203",
+        "status": "LATE",
+        "check_in_time": "10:35 AM",
+        "monthly_shifts_completed": 21,
+        "late_days": 3,
+        "completed_modules": ["MOD-2"],
+        "synthetic_tag": "[SYNTHETIC DATA]",
+    },
+    {
+        "staff_id": "STF-04",
+        "name": "Rizwan Ali",
+        "role": "Local Delivery & Courier Coordinator",
+        "shift": "Day (11:00 AM – 7:00 PM)",
+        "phone": "+92-300-0000204",
+        "status": "LEAVE_PENDING",
+        "check_in_time": None,
+        "monthly_shifts_completed": 18,
+        "late_days": 0,
+        "completed_modules": ["MOD-1", "MOD-2", "MOD-4"],
+        "leave_note": "Requested 1 day family leave tomorrow (awaiting owner approval)",
+        "synthetic_tag": "[SYNTHETIC DATA]",
+    },
+]
+
+INITIAL_APPLICANTS = [
+    {
+        "applicant_id": "APP-01",
+        "name": "Saad Raza",
+        "role": "WhatsApp Sales Operator",
+        "city": "Islamabad",
+        "phone": "+92-300-0000301",
+        "message": "Assalam-o-Alaikum sir, maine 1.5 saal aik clothing D2C brand ke WhatsApp orders aur TCS booking handle ki hai. Roman Urdu typing fast hai, evening shift kar sakta hoon, expected salary 32k.",
+        "status": "PENDING_REVIEW",
+        "ai_source": "aws_bedrock",
+        "fit_score": 91,
+        "recommendation": "STRONG_FIT",
+        "extracted_experience": "1.5 years D2C WhatsApp orders & TCS booking",
+        "expected_salary_pkr": 32000,
+        "ai_summary": "Strong match: direct Pakistani D2C WhatsApp & courier experience, evening shift available, salary within SMB budget.",
+        "draft_reply_roman_urdu": "Assalam-o-Alaikum Saad! Aap ka experience bohat acha laga. Kya aap kal dopehar 2 baje 15-minute phone/WhatsApp interview ke liye available hain?",
+        "created_at": "2026-12-11T16:30:00+00:00",
+        "synthetic_tag": "[SYNTHETIC DATA]",
+    },
+    {
+        "applicant_id": "APP-02",
+        "name": "Taimoor Khan",
+        "role": "Warehouse Packer & Stock Lead",
+        "city": "Rawalpindi",
+        "phone": "+92-300-0000302",
+        "message": "sir job chahiye koi bhi kaam kar loon ga, pehle shop ka experience nahi hai lekin jaldi seekh loon ga, salary 48k chahiye aur sirf 4 ghante kaam kar sakta hoon.",
+        "status": "PENDING_REVIEW",
+        "ai_source": "aws_bedrock",
+        "fit_score": 38,
+        "recommendation": "LOW_FIT",
+        "extracted_experience": "No prior warehouse/packing experience; part-time only (4 hrs)",
+        "expected_salary_pkr": 48000,
+        "ai_summary": "Low match: requests Rs. 48,000 for only 4 hours/day with no packing experience. Human review required before rejecting (Rule 3).",
+        "draft_reply_roman_urdu": "Assalam-o-Alaikum Taimoor! Apply karne ka shukriya. Filhaal humein full-time warehouse shift ke liye candidate chahiye, lekin hum aap ka number future part-time opening ke liye save rakh rahe hain.",
+        "created_at": "2026-12-11T17:10:00+00:00",
+        "synthetic_tag": "[SYNTHETIC DATA]",
+    },
+]
+
 INITIAL_METRICS = {
     "orders_processed": 0,
     "cards_approved": 0,
@@ -218,11 +329,13 @@ INITIAL_METRICS = {
     "retention_revenue_pkr": 0,
     "rto_fees_saved_pkr": 0,
     "simulated_day_offset": 0,
+    "applicants_reviewed": 0,
+    "handovers_sent": 0,
 }
 
 
 def build_initial_state() -> dict:
-    """Return a fresh copy of the full synthetic store operational state."""
+    """Return a fresh copy of the full synthetic store operational state (Tracks 1–4)."""
     now_iso = datetime.now(timezone.utc).isoformat()
     return {
         "store": deepcopy(STORE_PROFILE),
@@ -245,4 +358,19 @@ def build_initial_state() -> dict:
         "dispatch_orders": [],
         "audit_log": [],
         "metrics": deepcopy(INITIAL_METRICS),
+        # Track 04: People & Teams
+        "onboarding_modules": deepcopy(ONBOARDING_MODULES),
+        "staff": deepcopy(INITIAL_STAFF),
+        "applicants": deepcopy(INITIAL_APPLICANTS),
+        "pending_handover": None,
+        "team_broadcasts": [
+            {
+                "broadcast_id": "BRD-INIT",
+                "title": "Morning Opening Brief [SYNTHETIC]",
+                "text": "Assalam-o-Alaikum team! Aaj Vitamin C Serum (18 left) aur Rosemary Hair Oil (9 left — low stock alert!) par focus rakhein. High-risk COD orders (2+ RTO) bina phone verification dispatch nahi karne.",
+                "sent_at": now_iso,
+                "approved_by": "Store Owner",
+            }
+        ],
+        "coach_history": [],
     }

@@ -60,6 +60,25 @@ const INITIAL_CUSTOMERS = [
   { customer_id: "CUST-06", name: "Hina Pervez", city: "Faisalabad", phone: "+92-300-0000106", completed_orders: 1, rto_returns: 1, tier: "STANDARD", risk_profile: "MEDIUM", last_purchased_sku: "SKU-03", days_since_last_order: 18, notes: "1 prior RTO return. Confirm full street address and landmark before shipping.", synthetic_tag: "[SYNTHETIC DATA]" },
 ];
 
+const ONBOARDING_MODULES = [
+  { id: "MOD-1", title: "COD Fraud & RTO Phone-Check SOP", duration: "4 min (Roman Urdu)" },
+  { id: "MOD-2", title: "Bubble-Wrap Glass Serum Packing Guide", duration: "3 min (Visual)" },
+  { id: "MOD-3", title: "Max 15% Discount & Bundle Pricing Rules", duration: "5 min (SOP)" },
+  { id: "MOD-4", title: "Handling Angry / Delayed Parcel Chats", duration: "4 min (Scripts)" },
+];
+
+const INITIAL_STAFF = [
+  { staff_id: "STF-01", name: "Hamza Farooq", role: "WhatsApp Sales Operator", shift: "Morning (9:00 AM – 5:00 PM)", phone: "+92-300-0000201", status: "ON_SHIFT", check_in_time: "09:04 AM", monthly_shifts_completed: 19, late_days: 1, completed_modules: ["MOD-1", "MOD-2", "MOD-3", "MOD-4"], synthetic_tag: "[SYNTHETIC DATA]" },
+  { staff_id: "STF-02", name: "Sana Tariq", role: "Evening Chat & Retention Agent", shift: "Evening (5:00 PM – 12:00 AM)", phone: "+92-300-0000202", status: "ON_SHIFT", check_in_time: "04:58 PM", monthly_shifts_completed: 14, late_days: 0, completed_modules: ["MOD-1", "MOD-3"], synthetic_tag: "[SYNTHETIC DATA]" },
+  { staff_id: "STF-03", name: "Faisal Mehmood", role: "Warehouse Packer & Stock Lead", shift: "Day (10:00 AM – 6:00 PM)", phone: "+92-300-0000203", status: "LATE", check_in_time: "10:35 AM", monthly_shifts_completed: 21, late_days: 3, completed_modules: ["MOD-2"], synthetic_tag: "[SYNTHETIC DATA]" },
+  { staff_id: "STF-04", name: "Rizwan Ali", role: "Local Delivery & Courier Coordinator", shift: "Day (11:00 AM – 7:00 PM)", phone: "+92-300-0000204", status: "LEAVE_PENDING", check_in_time: null, monthly_shifts_completed: 18, late_days: 0, completed_modules: ["MOD-1", "MOD-2", "MOD-4"], leave_note: "Requested 1 day family leave tomorrow (awaiting owner approval)", synthetic_tag: "[SYNTHETIC DATA]" },
+];
+
+const INITIAL_APPLICANTS = [
+  { applicant_id: "APP-01", name: "Saad Raza", role: "WhatsApp Sales Operator", city: "Islamabad", phone: "+92-300-0000301", message: "Assalam-o-Alaikum sir, maine 1.5 saal aik clothing D2C brand ke WhatsApp orders aur TCS booking handle ki hai. Roman Urdu typing fast hai, evening shift kar sakta hoon, expected salary 32k.", status: "PENDING_REVIEW", ai_source: "aws_bedrock", fit_score: 91, recommendation: "STRONG_FIT", extracted_experience: "1.5 years D2C WhatsApp orders & TCS booking", expected_salary_pkr: 32000, ai_summary: "Strong match: direct Pakistani D2C WhatsApp & courier experience, evening shift available, salary within SMB budget.", draft_reply_roman_urdu: "Assalam-o-Alaikum Saad! Aap ka experience bohat acha laga. Kya aap kal dopehar 2 baje 15-minute phone/WhatsApp interview ke liye available hain?", created_at: "2026-12-11T16:30:00+00:00", synthetic_tag: "[SYNTHETIC DATA]" },
+  { applicant_id: "APP-02", name: "Taimoor Khan", role: "Warehouse Packer & Stock Lead", city: "Rawalpindi", phone: "+92-300-0000302", message: "sir job chahiye koi bhi kaam kar loon ga, pehle shop ka experience nahi hai lekin jaldi seekh loon ga, salary 48k chahiye aur sirf 4 ghante kaam kar sakta hoon.", status: "PENDING_REVIEW", ai_source: "aws_bedrock", fit_score: 38, recommendation: "LOW_FIT", extracted_experience: "No prior warehouse/packing experience; part-time only (4 hrs)", expected_salary_pkr: 48000, ai_summary: "Low match: requests Rs. 48,000 for only 4 hours/day with no packing experience. Human review required before rejecting (Rule 3).", draft_reply_roman_urdu: "Assalam-o-Alaikum Taimoor! Apply karne ka shukriya. Filhaal humein full-time warehouse shift ke liye candidate chahiye, lekin hum aap ka number future part-time opening ke liye save rakh rahe hain.", created_at: "2026-12-11T17:10:00+00:00", synthetic_tag: "[SYNTHETIC DATA]" },
+];
+
 function buildFreshState() {
   const now = new Date().toISOString();
   const chats = {};
@@ -92,7 +111,23 @@ function buildFreshState() {
       retention_revenue_pkr: 0,
       rto_fees_saved_pkr: 0,
       simulated_day_offset: 0,
+      applicants_reviewed: 0,
+      handovers_sent: 0,
     },
+    onboarding_modules: structuredClone(ONBOARDING_MODULES),
+    staff: structuredClone(INITIAL_STAFF),
+    applicants: structuredClone(INITIAL_APPLICANTS),
+    pending_handover: null,
+    team_broadcasts: [
+      {
+        broadcast_id: "BRD-INIT",
+        title: "Morning Opening Brief [SYNTHETIC]",
+        text: "Assalam-o-Alaikum team! Aaj Vitamin C Serum (18 left) aur Rosemary Hair Oil (9 left — low stock alert!) par focus rakhein. High-risk COD orders (2+ RTO) bina phone verification dispatch nahi karne.",
+        sent_at: now,
+        approved_by: "Store Owner",
+      },
+    ],
+    coach_history: [],
   };
 }
 
@@ -162,6 +197,9 @@ async function syncFullStateToDdb(rt, state, status) {
     const puts = [];
     for (const item of state.catalog) puts.push({ PutRequest: { Item: stripNulls({ pk: "CATALOG", sk: item.sku, ...item }) } });
     for (const c of state.customers) puts.push({ PutRequest: { Item: stripNulls({ pk: "CUSTOMER", sk: c.customer_id, ...c }) } });
+    for (const m of state.staff) puts.push({ PutRequest: { Item: stripNulls({ pk: "STAFF", sk: m.staff_id, ...m }) } });
+    for (const a of state.applicants) puts.push({ PutRequest: { Item: stripNulls({ pk: "APPLICANT", sk: a.applicant_id, ...a }) } });
+    for (const b of state.team_broadcasts) puts.push({ PutRequest: { Item: stripNulls({ pk: "BROADCAST", sk: b.broadcast_id, ...b }) } });
     puts.push({ PutRequest: { Item: stripNulls({ pk: "CONFIG", sk: "GUARDRAILS", ...state.guardrails }) } });
     puts.push({ PutRequest: { Item: stripNulls({ pk: "METRICS", sk: "GLOBAL", ...state.metrics }) } });
     await batchWriteAll(rt, puts);
@@ -191,16 +229,25 @@ async function loadState(rt, status) {
     const dispatches = [];
     const audits = [];
     const chatsLoaded = {};
+    const staffMap = {};
+    const applicantMap = {};
+    const broadcasts = [];
+    const coachHistory = [];
 
     for (const raw of items) {
       const { pk = "", sk = "", ...clean } = raw;
       if (pk === "CATALOG") catalogMap[sk] = clean;
       else if (pk === "CUSTOMER") customerMap[sk] = clean;
       else if (pk === "CONFIG" && sk === "GUARDRAILS") Object.assign(state.guardrails, clean);
+      else if (pk === "CONFIG" && sk === "PENDING_HANDOVER") state.pending_handover = clean.active ? clean : null;
       else if (pk === "METRICS" && sk === "GLOBAL") Object.assign(state.metrics, clean);
       else if (pk === "ACTION") actions.push({ sk, ...clean });
       else if (pk === "DISPATCH") dispatches.push(clean);
       else if (pk === "AUDIT") audits.push(clean);
+      else if (pk === "STAFF") staffMap[sk] = clean;
+      else if (pk === "APPLICANT") applicantMap[sk] = clean;
+      else if (pk === "BROADCAST") broadcasts.push(clean);
+      else if (pk === "COACH") coachHistory.push(clean);
       else if (pk.startsWith("CHAT#")) {
         const cid = pk.slice(5);
         chatsLoaded[cid] = chatsLoaded[cid] || [];
@@ -213,6 +260,20 @@ async function loadState(rt, status) {
     }
     if (Object.keys(customerMap).length) {
       state.customers = Object.keys(customerMap).sort().map(k => customerMap[k]);
+    }
+    if (Object.keys(staffMap).length) {
+      state.staff = Object.keys(staffMap).sort().map(k => staffMap[k]);
+    }
+    if (Object.keys(applicantMap).length) {
+      state.applicants = Object.values(applicantMap).sort((a, b) => (b.created_at || "").localeCompare(a.created_at || ""));
+    }
+    if (broadcasts.length) {
+      broadcasts.sort((a, b) => (b.sent_at || "").localeCompare(a.sent_at || ""));
+      state.team_broadcasts = broadcasts;
+    }
+    if (coachHistory.length) {
+      coachHistory.sort((a, b) => (b.timestamp || "").localeCompare(a.timestamp || ""));
+      state.coach_history = coachHistory;
     }
     if (actions.length) {
       actions.sort((a, b) => (b.created_at || "").localeCompare(a.created_at || ""));
@@ -772,6 +833,253 @@ INSTRUCTIONS: Parse Roman Urdu/Urdu/English message, check stock & COD risk, sug
       memoryState = buildFreshState();
       await syncFullStateToDdb(rt, memoryState, status);
       return jsonResp({ status: "reset_complete", state: { ...memoryState, aws_status: status } });
+    }
+
+    // =================================================================
+    // Track 04: People & Teams Endpoints
+    // =================================================================
+    if (method === "POST" && path === "/api/team/applicant") {
+      const body = await req.json();
+      const name = String(body.name || "").trim();
+      const role = String(body.role || "").trim();
+      const city = String(body.city || "Islamabad").trim();
+      const message = String(body.message || "").trim();
+      if (!name || !role || !message) return jsonResp({ detail: "Name, role, and message are required." }, 400);
+
+      const sysPrompt = `You are Vapsi People & Teams AI assisting a Pakistani SMB owner (GlowPK Naturals) with hiring over WhatsApp.
+Screen incoming Roman Urdu/Urdu/English applications fairly. Typical budget: PKR 25,000-40,000/month full-time.
+IMPORTANT (Rule 3): NEVER auto-reject or auto-hire; provide fit_score (0-100), recommendation ("STRONG_FIT"|"MODERATE_FIT"|"LOW_FIT"), extracted_experience, expected_salary_pkr, ai_summary, and draft_reply_roman_urdu for human approval. Return ONLY valid JSON.`;
+      const { parsed, source } = await invokeBedrockJson(rt, sysPrompt, `Applicant: ${name} | Role: ${role} | City: ${city}\nMessage: ${message}`, status);
+
+      const lower = message.toLowerCase();
+      const hasExp = ["saal", "year", "experience", "whatsapp", "tcs", "leopards", "packing", "rider", "orders"].some(w => lower.includes(w));
+      const isPart = ["4 ghante", "part time", "part-time", "sirf 4"].some(w => lower.includes(w));
+      const salM = lower.match(/(\d{2})\s*k|\b(\d{5})\b/);
+      const fallbackSalary = salM ? (salM[1] ? Number(salM[1]) * 1000 : Number(salM[2])) : 32000;
+      const fallbackScore = hasExp && !isPart && fallbackSalary <= 40000 ? 85 : (isPart || fallbackSalary > 45000 ? 42 : 68);
+      const score = parsed?.fit_score ? Math.max(10, Math.min(99, Number(parsed.fit_score))) : fallbackScore;
+      const rec = parsed?.recommendation || (score >= 75 ? "STRONG_FIT" : (score >= 55 ? "MODERATE_FIT" : "LOW_FIT"));
+      const first = name.split(" ")[0];
+      const fallbackReply = score >= 65
+        ? `Assalam-o-Alaikum ${first}! Aap ka ${role} ke liye message mila. Kya aap kal dopehar 2 baje 15-minute interview call ke liye available hain?`
+        : `Assalam-o-Alaikum ${first}! Apply karne ka shukriya. Filhaal humein full-time ${role} chahiye, lekin hum aap ka number future opening ke liye save rakh rahe hain.`;
+
+      const nowIso = new Date().toISOString();
+      const applicant = {
+        applicant_id: `APP-${crypto.randomBytes(3).toString("hex").toUpperCase()}`,
+        name, role, city,
+        phone: `+92-300-0000${Math.floor(400 + Math.random() * 500)}`,
+        message,
+        status: "PENDING_REVIEW",
+        ai_source: source,
+        fit_score: score,
+        recommendation: rec,
+        extracted_experience: parsed?.extracted_experience || (hasExp ? "Relevant D2C / WhatsApp ops experience" : "Entry-level candidate"),
+        expected_salary_pkr: Number(parsed?.expected_salary_pkr || fallbackSalary),
+        ai_summary: parsed?.ai_summary || `Fit ${score}/100 for ${role} (${city}). Human review required before replying or rejecting (Rule 3).`,
+        draft_reply_roman_urdu: parsed?.draft_reply_roman_urdu || fallbackReply,
+        created_at: nowIso,
+        synthetic_tag: "[SYNTHETIC DATA]",
+      };
+      state.applicants.unshift(applicant);
+      await ddbPut(rt, "APPLICANT", applicant.applicant_id, applicant, status);
+      return jsonResp({ applicant, state: { ...state, actions: sortActions(state.actions), aws_status: status } });
+    }
+
+    const appDecMatch = path.match(/^\/api\/team\/applicants\/([^/]+)\/decision$/);
+    if (method === "POST" && appDecMatch) {
+      const appId = decodeURIComponent(appDecMatch[1]);
+      const body = await req.json().catch(() => ({}));
+      const applicant = state.applicants.find(a => a.applicant_id === appId);
+      if (!applicant) return jsonResp({ detail: "Applicant not found" }, 404);
+      if (applicant.status !== "PENDING_REVIEW") return jsonResp({ detail: `Applicant already ${applicant.status}` }, 400);
+      const decision = String(body.decision || "").toUpperCase();
+      if (!["SHORTLISTED", "REJECTED"].includes(decision)) return jsonResp({ detail: "Invalid decision" }, 400);
+      if (decision === "REJECTED" && !body.human_confirmed) {
+        return jsonResp({ detail: "Rule 3 Safety Gate: Explicit human confirmation required before rejecting a job applicant." }, 400);
+      }
+
+      const nowIso = new Date().toISOString();
+      const orig = applicant.draft_reply_roman_urdu || "";
+      const finalReply = String(body.edited_reply || orig).trim();
+      applicant.status = decision;
+      applicant.decided_at = nowIso;
+      applicant.final_reply_sent = finalReply;
+      state.metrics.applicants_reviewed = (state.metrics.applicants_reviewed || 0) + 1;
+      state.metrics.time_saved_minutes = Math.round((state.metrics.time_saved_minutes + 3.0) * 10) / 10;
+
+      const audit = {
+        audit_id: `${nowIso}_${crypto.randomBytes(3).toString("hex")}`,
+        action_id: appId,
+        decision: `HIRING_${decision}`,
+        edited_by_human: Boolean(body.edited_reply && body.edited_reply.trim() !== orig.trim()),
+        summary: `Owner ${decision.toLowerCase()} applicant ${applicant.name} for ${applicant.role} (Fit ${applicant.fit_score}%).`,
+        timestamp: nowIso,
+      };
+      state.audit_log.unshift(audit);
+      await Promise.all([
+        ddbPut(rt, "APPLICANT", applicant.applicant_id, applicant, status),
+        ddbPut(rt, "METRICS", "GLOBAL", state.metrics, status),
+        ddbPut(rt, "AUDIT", audit.audit_id, audit, status),
+      ]);
+      return jsonResp({ applicant, state: { ...state, actions: sortActions(state.actions), aws_status: status } });
+    }
+
+    if (method === "POST" && path === "/api/team/attendance") {
+      const body = await req.json();
+      const member = state.staff.find(m => m.staff_id === body.staff_id);
+      if (!member) return jsonResp({ detail: "Staff member not found" }, 404);
+      const prev = member.status;
+      member.status = body.status;
+      const nowTime = new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Karachi" });
+      if (body.status === "ON_SHIFT") {
+        member.check_in_time = nowTime;
+        if (["OFF_SHIFT", "LEAVE_PENDING", "ON_LEAVE"].includes(prev)) member.monthly_shifts_completed = (member.monthly_shifts_completed || 0) + 1;
+      } else if (body.status === "LATE") {
+        member.check_in_time = nowTime;
+        member.late_days = (member.late_days || 0) + 1;
+      } else if (body.status === "ON_LEAVE") {
+        member.check_in_time = null;
+        member.leave_note = "Leave approved by store owner";
+      }
+      const nowIso = new Date().toISOString();
+      const audit = {
+        audit_id: `${nowIso}_${crypto.randomBytes(3).toString("hex")}`,
+        action_id: member.staff_id,
+        decision: "ATTENDANCE_UPDATED",
+        edited_by_human: false,
+        summary: `Updated ${member.name} (${member.role}) shift status: ${prev} -> ${body.status}.`,
+        timestamp: nowIso,
+      };
+      state.audit_log.unshift(audit);
+      await Promise.all([
+        ddbPut(rt, "STAFF", member.staff_id, member, status),
+        ddbPut(rt, "AUDIT", audit.audit_id, audit, status),
+      ]);
+      return jsonResp({ staff: member, state: { ...state, actions: sortActions(state.actions), aws_status: status } });
+    }
+
+    if (method === "POST" && path === "/api/team/onboarding/toggle") {
+      const body = await req.json();
+      const member = state.staff.find(m => m.staff_id === body.staff_id);
+      if (!member) return jsonResp({ detail: "Staff member not found" }, 404);
+      member.completed_modules = member.completed_modules || [];
+      if (member.completed_modules.includes(body.module_id)) {
+        member.completed_modules = member.completed_modules.filter(id => id !== body.module_id);
+      } else {
+        member.completed_modules.push(body.module_id);
+      }
+      await ddbPut(rt, "STAFF", member.staff_id, member, status);
+      return jsonResp({ staff: member, state: { ...state, actions: sortActions(state.actions), aws_status: status } });
+    }
+
+    if (method === "POST" && path === "/api/team/coach") {
+      const body = await req.json();
+      const member = state.staff.find(m => m.staff_id === body.staff_id);
+      const staffName = member ? member.name : "Staff Member";
+      const role = member ? member.role : "Store Operator";
+      const q = String(body.question || "").trim();
+      const g = state.guardrails;
+      const sysPrompt = `You are Vapsi Staff Training Coach for GlowPK Naturals (Pakistani D2C skincare SMB).
+Answer in friendly, clear Roman Urdu (or Urdu if asked in Urdu) grounded strictly in live store SOP:
+- Max Discount: ${g.max_discount_pct}% (more requires Owner approval)
+- COD Shipping: Rs. ${g.standard_shipping_pkr} (FREE >= Rs. ${g.free_shipping_threshold_pkr})
+- High COD Risk: >= ${g.cod_risk_threshold} past RTOs MUST be phone-verified or pay Rs. 500 advance
+- Fragile Packing: Double bubble-wrap glass serums & tape dropper caps
+- Delayed/Damaged Parcel: Apologize, log tracking ticket within 15m, request photo proof for replacement
+LIVE CATALOG: ${JSON.stringify(state.catalog.map(s => ({ sku: s.sku, name: s.name, price_pkr: s.price_pkr, stock: s.stock })))}
+Return ONLY valid JSON: {"answer_roman_urdu":"string","policy_tag":"string"}`;
+      const { parsed, source } = await invokeBedrockJson(rt, sysPrompt, `Staff: ${staffName} (${role})\nQuestion: ${q}`, status);
+
+      const ql = q.toLowerCase();
+      let fallbackAns = `GlowPK SOP: Standard COD Rs. ${g.standard_shipping_pkr} (Rs. ${g.free_shipping_threshold_pkr.toLocaleString()}+ par FREE), max discount ${g.max_discount_pct}%, aur ${g.cod_risk_threshold}+ RTO buyers par phone verification lazmi hai.`;
+      let fallbackTag = "General Store SOP";
+      if (ql.includes("discount") || ql.includes("kam") || ql.includes("%")) {
+        fallbackAns = `Store guardrail ke mutabiq max discount sirf ${g.max_discount_pct}% allowed hai. Zyada discount mangein to bundle offer ya FREE delivery (Rs. ${g.free_shipping_threshold_pkr.toLocaleString()}+) pitch karein — zyada discount sirf Owner approve kar sakte hain.`;
+        fallbackTag = `Max ${g.max_discount_pct}% Guardrail`;
+      } else if (ql.includes("cod") || ql.includes("rto") || ql.includes("return")) {
+        fallbackAns = `Jis buyer ke ${g.cod_risk_threshold}+ past COD returns hon, unka parcel bina phone verification ya Rs. 500 JazzCash/EasyPaisa advance ke dispatch nahi karna.`;
+        fallbackTag = "COD Fraud & RTO SOP";
+      } else if (ql.includes("pack") || ql.includes("toot") || ql.includes("serum") || ql.includes("damage")) {
+        fallbackAns = "Glass serum bottles ko double bubble-wrap karein aur dropper cap tape se seal karein. Damaged parcel par photo proof le kar Owner se free replacement approve karwayein.";
+        fallbackTag = "Fragile Packing SOP";
+      }
+
+      const nowIso = new Date().toISOString();
+      const entry = {
+        id: `COACH-${crypto.randomBytes(3).toString("hex").toUpperCase()}`,
+        staff_name: staffName,
+        role,
+        question: q,
+        answer_roman_urdu: parsed?.answer_roman_urdu || fallbackAns,
+        policy_tag: parsed?.policy_tag || fallbackTag,
+        ai_source: source,
+        timestamp: nowIso,
+      };
+      state.coach_history.unshift(entry);
+      await ddbPut(rt, "COACH", `${nowIso}_${entry.id}`, entry, status);
+      return jsonResp({ coach_entry: entry, state: { ...state, actions: sortActions(state.actions), aws_status: status } });
+    }
+
+    if (method === "POST" && path === "/api/team/handover") {
+      const body = await req.json().catch(() => ({}));
+      const fromShift = body.from_shift || "Morning Shift";
+      const toShift = body.to_shift || "Evening Shift";
+      const g = state.guardrails;
+      const lowSkus = state.catalog.filter(s => s.stock <= g.low_stock_threshold + 3).map(s => `${s.name} (${s.stock} left)`);
+      const pendingTotal = state.actions.filter(a => a.status === "PENDING_APPROVAL").length;
+      const pendingHigh = state.actions.filter(a => a.status === "PENDING_APPROVAL" && a.analysis?.cod_risk_flag === "HIGH").length;
+      const staffSum = state.staff.map(m => `${m.name} (${m.role}: ${m.status})`);
+      const snapshot = { orders_confirmed: state.metrics.orders_processed, cod_parcels_ready: state.dispatch_orders.length, pending_cards: pendingTotal, pending_high_risk: pendingHigh, low_stock_watch: lowSkus, staff: staffSum };
+
+      const sysPrompt = `You are Vapsi Team Ops AI writing a concise Roman Urdu Shift Handover WhatsApp Brief for a Pakistani SMB team. Return ONLY valid JSON: {"title":"string","brief_roman_urdu":"string"}`;
+      const { parsed, source } = await invokeBedrockJson(rt, sysPrompt, `From: ${fromShift} -> To: ${toShift}\nSnapshot: ${JSON.stringify(snapshot)}`, status);
+
+      const pending = {
+        active: true,
+        title: parsed?.title || `${fromShift} → ${toShift} Shift Handover`,
+        brief_roman_urdu: parsed?.brief_roman_urdu || `Assalam-o-Alaikum ${toShift} Team! Shift Handover:\n• Dispatch Ready: ${state.dispatch_orders.length} confirmed COD parcels ready hain.\n• Pending Queue: ${pendingTotal} cards pending (${pendingHigh} High COD Risk — phone check lazmi hai).\n• Stock Watch: ${lowSkus.length ? lowSkus.join(", ") : "Sab SKUs healthy hain"}.\n• Staff: ${staffSum.join(", ")}.`,
+        from_shift: fromShift,
+        to_shift: toShift,
+        ai_source: source,
+        generated_at: new Date().toISOString(),
+      };
+      state.pending_handover = pending;
+      await ddbPut(rt, "CONFIG", "PENDING_HANDOVER", pending, status);
+      return jsonResp({ pending_handover: pending, state: { ...state, actions: sortActions(state.actions), aws_status: status } });
+    }
+
+    if (method === "POST" && path === "/api/team/handover/approve") {
+      const body = await req.json();
+      const nowIso = new Date().toISOString();
+      const broadcast = {
+        broadcast_id: `BRD-${crypto.randomBytes(3).toString("hex").toUpperCase()}`,
+        title: String(body.title || "Shift Handover Brief").trim(),
+        text: String(body.brief_text || "").trim(),
+        sent_at: nowIso,
+        approved_by: "Store Owner",
+      };
+      state.team_broadcasts.unshift(broadcast);
+      state.pending_handover = null;
+      state.metrics.handovers_sent = (state.metrics.handovers_sent || 0) + 1;
+      state.metrics.time_saved_minutes = Math.round((state.metrics.time_saved_minutes + 4.5) * 10) / 10;
+
+      const audit = {
+        audit_id: `${nowIso}_${crypto.randomBytes(3).toString("hex")}`,
+        action_id: broadcast.broadcast_id,
+        decision: "TEAM_HANDOVER_SENT",
+        edited_by_human: false,
+        summary: `Approved & broadcast shift handover: ${broadcast.title}.`,
+        timestamp: nowIso,
+      };
+      state.audit_log.unshift(audit);
+      await Promise.all([
+        ddbPut(rt, "BROADCAST", broadcast.broadcast_id, broadcast, status),
+        ddbPut(rt, "CONFIG", "PENDING_HANDOVER", { active: false }, status),
+        ddbPut(rt, "METRICS", "GLOBAL", state.metrics, status),
+        ddbPut(rt, "AUDIT", audit.audit_id, audit, status),
+      ]);
+      return jsonResp({ broadcast, state: { ...state, actions: sortActions(state.actions), aws_status: status } });
     }
 
     return jsonResp({ detail: `Route not found: ${method} ${path}` }, 404);

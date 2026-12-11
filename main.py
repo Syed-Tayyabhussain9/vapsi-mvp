@@ -498,3 +498,228 @@ def update_guardrails(payload: GuardrailsUpdateRequest):
 def reset_demo():
     service.reset_demo_state()
     return {"status": "reset_complete", "state": _serialize_state()}
+
+
+# ------------------------------------------------------------------
+# Track 04: People & Teams Endpoints (Hiring, Shifts, Onboarding, Coach, Handover)
+# ------------------------------------------------------------------
+
+
+class ApplicantRequest(BaseModel):
+    name: str = Field(..., min_length=2, max_length=120)
+    role: str = Field(..., min_length=2, max_length=120)
+    city: str = Field(default="Islamabad", max_length=80)
+    message: str = Field(..., min_length=5, max_length=1200)
+
+
+class ApplicantDecisionRequest(BaseModel):
+    decision: str = Field(..., pattern="^(SHORTLISTED|REJECTED)$")
+    edited_reply: Optional[str] = None
+    human_confirmed: bool = Field(default=False, description="Mandatory True before rejecting a job applicant (Rule 3)")
+
+
+class AttendanceUpdateRequest(BaseModel):
+    staff_id: str
+    status: str = Field(..., pattern="^(ON_SHIFT|LATE|OFF_SHIFT|LEAVE_PENDING|ON_LEAVE)$")
+
+
+class OnboardingToggleRequest(BaseModel):
+    staff_id: str
+    module_id: str
+
+
+class CoachQuestionRequest(BaseModel):
+    staff_id: str = Field(default="STF-02")
+    question: str = Field(..., min_length=2, max_length=600)
+
+
+class HandoverRequest(BaseModel):
+    from_shift: str = Field(default="Morning Shift")
+    to_shift: str = Field(default="Evening Shift")
+
+
+class HandoverApproveRequest(BaseModel):
+    title: str
+    brief_text: str
+
+
+@app.post("/api/team/applicant")
+def submit_job_applicant(payload: ApplicantRequest):
+    """Screen a new Roman Urdu/Urdu WhatsApp job application via Amazon Bedrock (Rule 3: pending human review)."""
+    screening, ai_source = service.screen_job_applicant(
+        name=payload.name.strip(),
+        role=payload.role.strip(),
+        city=payload.city.strip(),
+        message=payload.message.strip(),
+    )
+    now_iso = datetime.now(timezone.utc).isoformat()
+    applicant_id = f"APP-{uuid.uuid4().hex[:6].upper()}"
+    applicant = {
+        "applicant_id": applicant_id,
+        "name": payload.name.strip(),
+        "role": payload.role.strip(),
+        "city": payload.city.strip(),
+        "phone": f"+92-300-0000{uuid.uuid4().int % 899 + 100}",
+        "message": payload.message.strip(),
+        "status": "PENDING_REVIEW",
+        "ai_source": ai_source,
+        "fit_score": screening["fit_score"],
+        "recommendation": screening["recommendation"],
+        "extracted_experience": screening["extracted_experience"],
+        "expected_salary_pkr": screening["expected_salary_pkr"],
+        "ai_summary": screening["ai_summary"],
+        "draft_reply_roman_urdu": screening["draft_reply_roman_urdu"],
+        "created_at": now_iso,
+        "synthetic_tag": "[SYNTHETIC DATA]",
+    }
+    service.state.setdefault("applicants", []).insert(0, applicant)
+    service.persist_applicant(applicant)
+    return {"applicant": applicant, "state": _serialize_state()}
+
+
+@app.post("/api/team/applicants/{applicant_id}/decision")
+def decide_job_applicant(applicant_id: str, payload: ApplicantDecisionRequest):
+    """Rule 3 HITL Hiring Decision: explicit human confirmation required before rejecting any job applicant."""
+    applicant = next((a for a in service.state.get("applicants", []) if a["applicant_id"] == applicant_id), None)
+    if not applicant:
+        raise HTTPException(status_code=404, detail="Applicant not found.")
+    if applicant["status"] != "PENDING_REVIEW":
+        raise HTTPException(status_code=400, detail=f"Applicant already {applicant['status']}.")
+    if payload.decision == "REJECTED" and not payload.human_confirmed:
+        raise HTTPException(
+            status_code=400,
+            detail="Rule 3 Safety Gate: Explicit human confirmation is required before rejecting a job applicant.",
+        )
+
+    now_iso = datetime.now(timezone.utc).isoformat()
+    orig = applicant.get("draft_reply_roman_urdu", "")
+    final_reply = (payload.edited_reply or orig).strip()
+    was_edited = bool(payload.edited_reply and payload.edited_reply.strip() != orig.strip())
+
+    applicant["status"] = payload.decision
+    applicant["decided_at"] = now_iso
+    applicant["final_reply_sent"] = final_reply
+
+    service.state["metrics"]["applicants_reviewed"] = service.state["metrics"].get("applicants_reviewed", 0) + 1
+    service.state["metrics"]["time_saved_minutes"] = round(service.state["metrics"]["time_saved_minutes"] + 3.0, 1)
+    service.persist_applicant(applicant)
+    service.persist_metrics()
+
+    _append_audit(
+        action_id=applicant_id,
+        decision=f"HIRING_{payload.decision}",
+        summary=f"Owner {payload.decision.lower()} applicant {applicant['name']} for {applicant['role']} (Fit {applicant['fit_score']}%).",
+        edited=was_edited,
+    )
+    return {"applicant": applicant, "state": _serialize_state()}
+
+
+@app.post("/api/team/attendance")
+def update_staff_attendance(payload: AttendanceUpdateRequest):
+    """Update staff shift attendance or approve pending leave requests (Track 04)."""
+    member = next((m for m in service.state.get("staff", []) if m["staff_id"] == payload.staff_id), None)
+    if not member:
+        raise HTTPException(status_code=404, detail="Staff member not found.")
+
+    prev = member["status"]
+    member["status"] = payload.status
+    now_time = datetime.now().strftime("%I:%M %p")
+    if payload.status == "ON_SHIFT":
+        member["check_in_time"] = now_time
+        if prev in ("OFF_SHIFT", "LEAVE_PENDING", "ON_LEAVE"):
+            member["monthly_shifts_completed"] = int(member.get("monthly_shifts_completed", 0)) + 1
+    elif payload.status == "LATE":
+        member["check_in_time"] = now_time
+        member["late_days"] = int(member.get("late_days", 0)) + 1
+    elif payload.status == "ON_LEAVE":
+        member["check_in_time"] = None
+        member["leave_note"] = "Leave approved by store owner"
+
+    service.persist_staff(member)
+    _append_audit(
+        action_id=member["staff_id"],
+        decision="ATTENDANCE_UPDATED",
+        summary=f"Updated {member['name']} ({member['role']}) status: {prev} -> {payload.status}.",
+        edited=False,
+    )
+    return {"staff": member, "state": _serialize_state()}
+
+
+@app.post("/api/team/onboarding/toggle")
+def toggle_staff_onboarding(payload: OnboardingToggleRequest):
+    """Toggle onboarding/training module completion for a staff member (Track 04)."""
+    member = next((m for m in service.state.get("staff", []) if m["staff_id"] == payload.staff_id), None)
+    if not member:
+        raise HTTPException(status_code=404, detail="Staff member not found.")
+    mods = member.setdefault("completed_modules", [])
+    if payload.module_id in mods:
+        mods.remove(payload.module_id)
+    else:
+        mods.append(payload.module_id)
+    service.persist_staff(member)
+    return {"staff": member, "state": _serialize_state()}
+
+
+@app.post("/api/team/coach")
+def ask_training_coach(payload: CoachQuestionRequest):
+    """Roman Urdu/Urdu Store SOP & Training Coach powered by Amazon Bedrock (Track 04)."""
+    member = next((m for m in service.state.get("staff", []) if m["staff_id"] == payload.staff_id), None)
+    staff_name = member["name"] if member else "Staff Member"
+    role = member["role"] if member else "Store Operator"
+    ans, ai_source = service.answer_staff_training_question(staff_name, role, payload.question.strip())
+    entry = {
+        "id": f"COACH-{uuid.uuid4().hex[:6].upper()}",
+        "staff_name": staff_name,
+        "role": role,
+        "question": payload.question.strip(),
+        "answer_roman_urdu": ans["answer_roman_urdu"],
+        "policy_tag": ans["policy_tag"],
+        "ai_source": ai_source,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    }
+    service.state.setdefault("coach_history", []).insert(0, entry)
+    service._save_local()
+    return {"coach_entry": entry, "state": _serialize_state()}
+
+
+@app.post("/api/team/handover")
+def generate_team_handover(payload: HandoverRequest):
+    """Draft an AI Roman Urdu Shift Handover Brief from live ops & stock (held for Rule 3 approval)."""
+    brief, ai_source = service.generate_shift_handover_brief(payload.from_shift, payload.to_shift)
+    pending = {
+        "title": brief["title"],
+        "brief_roman_urdu": brief["brief_roman_urdu"],
+        "from_shift": payload.from_shift,
+        "to_shift": payload.to_shift,
+        "ai_source": ai_source,
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+    }
+    service.state["pending_handover"] = pending
+    service._save_local()
+    return {"pending_handover": pending, "state": _serialize_state()}
+
+
+@app.post("/api/team/handover/approve")
+def approve_team_handover(payload: HandoverApproveRequest):
+    """Rule 3 Human Approval: broadcast reviewed shift handover brief to the team notice board."""
+    now_iso = datetime.now(timezone.utc).isoformat()
+    broadcast = {
+        "broadcast_id": f"BRD-{uuid.uuid4().hex[:6].upper()}",
+        "title": payload.title.strip(),
+        "text": payload.brief_text.strip(),
+        "sent_at": now_iso,
+        "approved_by": "Store Owner",
+    }
+    service.state.setdefault("team_broadcasts", []).insert(0, broadcast)
+    service.state["pending_handover"] = None
+    service.state["metrics"]["handovers_sent"] = service.state["metrics"].get("handovers_sent", 0) + 1
+    service.state["metrics"]["time_saved_minutes"] = round(service.state["metrics"]["time_saved_minutes"] + 4.5, 1)
+    service.persist_broadcast(broadcast)
+    service.persist_metrics()
+    _append_audit(
+        action_id=broadcast["broadcast_id"],
+        decision="TEAM_HANDOVER_SENT",
+        summary=f"Approved & broadcast shift handover: {broadcast['title']}.",
+        edited=False,
+    )
+    return {"broadcast": broadcast, "state": _serialize_state()}
