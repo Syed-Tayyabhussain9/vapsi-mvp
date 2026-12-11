@@ -30,7 +30,7 @@ from dotenv import load_dotenv
 from seed_data import build_initial_state
 
 BASE_DIR = Path(__file__).resolve().parent
-LOCAL_STATE_PATH = BASE_DIR / "local_state.json"
+LOCAL_STATE_PATH = Path("/tmp/local_state.json") if os.getenv("VERCEL") else (BASE_DIR / "local_state.json")
 
 load_dotenv(BASE_DIR / ".env")
 
@@ -321,6 +321,11 @@ class VapsiAWSService:
     def persist_broadcast(self, broadcast: dict[str, Any]) -> None:
         self._save_local()
         self._ddb_put("BROADCAST", broadcast["broadcast_id"], broadcast)
+
+    def reload_if_serverless(self) -> None:
+        """Refresh state from DynamoDB on stateless serverless runtimes (e.g. Vercel)."""
+        if os.getenv("VERCEL") and self._ddb_table:
+            self.state = self._load_initial_state()
 
     def reset_demo_state(self) -> dict[str, Any]:
         """Reset synthetic demo store cleanly (both local cache & DynamoDB)."""

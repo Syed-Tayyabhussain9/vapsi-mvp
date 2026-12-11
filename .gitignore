@@ -2,8 +2,9 @@
 .env
 .env.local
 
-# Netlify & Node
+# Netlify, Vercel & Node
 .netlify/
+.vercel/
 node_modules/
 
 # Python virtual environment & caches

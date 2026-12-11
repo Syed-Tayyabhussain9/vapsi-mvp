@@ -47,6 +47,13 @@ app.add_middleware(
 service = VapsiAWSService()
 
 
+@app.middleware("http")
+async def sync_serverless_state(request, call_next):
+    if request.url.path.startswith("/api/") and not request.url.path.endswith("/reset"):
+        service.reload_if_serverless()
+    return await call_next(request)
+
+
 # ------------------------------------------------------------------
 # Pydantic Schemas
 # ------------------------------------------------------------------
