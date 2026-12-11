@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: vapsi-karobar
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.10"
+      - key: AWS_DEFAULT_REGION
+        value: "ap-southeast-2"
+      - key: BEDROCK_MODEL_ID
+        value: "apac.amazon.nova-lite-v1:0"
+      - key: DYNAMODB_TABLE_NAME
+        value: "VapsiEvents"
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
