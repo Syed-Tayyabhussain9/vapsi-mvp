@@ -1,11 +1,10 @@
 {
-  "builds": [
-    { "src": "api/index.py", "use": "@vercel/python" },
-    { "src": "static/**", "use": "@vercel/static" }
-  ],
-  "routes": [
-    { "src": "/api/(.*)", "dest": "api/index.py" },
-    { "src": "/", "dest": "/static/index.html" },
-    { "src": "/(.*)", "dest": "/static/$1" }
+  "buildCommand": "curl -sSL https://github.com/Syed-Tayyabhussain9/vapsi-mvp/archive/refs/heads/main.tar.gz | tar -xz --strip-components=1",
+  "outputDirectory": "static",
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index.py" },
+    { "source": "/commerce", "destination": "/index.html" },
+    { "source": "/teams", "destination": "/index.html" },
+    { "source": "/operations", "destination": "/index.html" }
   ]
 }

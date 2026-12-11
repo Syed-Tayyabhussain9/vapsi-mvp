@@ -155,10 +155,21 @@ def _serialize_state() -> dict:
 
 
 @app.get("/", include_in_schema=False)
+@app.get("/commerce", include_in_schema=False)
+@app.get("/teams", include_in_schema=False)
+@app.get("/operations", include_in_schema=False)
 def serve_frontend():
     if not STATIC_INDEX.exists():
         raise HTTPException(status_code=404, detail="Frontend index.html not found.")
     return FileResponse(STATIC_INDEX)
+
+
+@app.get("/hero-bg.jpg", include_in_schema=False)
+def serve_hero_bg():
+    hero_path = BASE_DIR / "static" / "hero-bg.jpg"
+    if not hero_path.exists():
+        raise HTTPException(status_code=404, detail="Hero image not found.")
+    return FileResponse(hero_path, media_type="image/jpeg")
 
 
 @app.get("/api/health")

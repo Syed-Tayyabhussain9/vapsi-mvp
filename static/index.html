@@ -1,113 +1,160 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vapsi — AI Business Co-Pilot for Pakistani SMBs (Tracks 1–4)</title>
+  <title>Vapsi — Karobar, Redefined | AI Business Co-Pilot for Pakistani SMBs</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+    // Apply saved theme immediately before first paint to prevent flash
+    (function () {
+      const saved = localStorage.getItem('vapsi-theme');
+      if (saved === 'dark') document.documentElement.classList.add('dark');
+    })();
+  </script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
     body {
       font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-      background-color: #f8fafc;
-      color: #0f172a;
     }
+
     .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* Layered Ambient Mesh Gradient + Architectural Dot Grid (Light Mode) */
+    .ambient-canvas {
+      background-color: #f8fafc;
+      background-image:
+        radial-gradient(at 8% 12%, rgba(16, 185, 129, 0.13) 0px, transparent 48%),
+        radial-gradient(at 92% 10%, rgba(245, 158, 11, 0.11) 0px, transparent 45%),
+        radial-gradient(at 52% 95%, rgba(14, 165, 233, 0.10) 0px, transparent 50%),
+        radial-gradient(rgba(15, 23, 42, 0.055) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px;
+      background-attachment: fixed;
+    }
+
+    /* Layered Ambient Aurora Mesh Gradient + Subtle Grid (Dark Mode) */
+    .dark .ambient-canvas {
+      background-color: #070b14;
+      background-image:
+        radial-gradient(at 10% 12%, rgba(5, 150, 105, 0.22) 0px, transparent 50%),
+        radial-gradient(at 90% 14%, rgba(217, 119, 6, 0.16) 0px, transparent 46%),
+        radial-gradient(at 50% 96%, rgba(14, 116, 144, 0.20) 0px, transparent 52%),
+        radial-gradient(rgba(148, 163, 184, 0.07) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px;
+      background-attachment: fixed;
+    }
+
+    /* Authentic WhatsApp Chat Wallpaper (Light & Dark) */
     .wa-wallpaper {
       background-color: #efeae2;
       background-image: radial-gradient(rgba(15, 23, 42, 0.055) 1px, transparent 0);
       background-size: 18px 18px;
     }
+    .dark .wa-wallpaper {
+      background-color: #0b141a;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 0);
+      background-size: 18px 18px;
+    }
+
+    /* Low-shade hero photography blend */
+    .hero-photo-layer {
+      background-image: url('/hero-bg.jpg');
+      background-size: cover;
+      background-position: center;
+    }
+
     .scroll-clean::-webkit-scrollbar { width: 6px; height: 6px; }
     .scroll-clean::-webkit-scrollbar-track { background: transparent; }
-    .scroll-clean::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
-    .scroll-clean::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .scroll-clean::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
+
     @keyframes micPulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.45); }
+      0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.5); }
       50% { box-shadow: 0 0 0 8px rgba(225, 29, 72, 0); }
     }
     .mic-live { animation: micPulse 1.2s infinite; }
   </style>
 </head>
-<body class="h-screen flex flex-col overflow-hidden bg-slate-50 text-slate-900">
+<body class="ambient-canvas min-h-screen flex flex-col text-slate-900 dark:text-slate-100 transition-colors duration-200">
 
-  <!-- TOP NAVIGATION BAR (Clean Single Row) -->
-  <header class="h-14 bg-white border-b border-slate-200 px-4 lg:px-6 flex items-center justify-between gap-4 shrink-0 z-30">
-    <!-- Brand + Unified Status -->
-    <div class="flex items-center gap-3 min-w-0">
-      <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white font-extrabold text-base flex items-center justify-center shadow-xs shrink-0">
+  <!-- ===================================================================== -->
+  <!-- PERSISTENT GLASSMORPHIC TOP NAVIGATION BAR                            -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 h-15 bg-white/85 dark:bg-slate-950/80 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 px-4 lg:px-6 py-2.5 flex items-center justify-between gap-3 shrink-0">
+    <!-- Brand + Live AWS Status -->
+    <a href="/" onclick="navigateTo(event, '/')" class="flex items-center gap-2.5 min-w-0 group">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 via-teal-600 to-emerald-700 text-white font-extrabold text-base flex items-center justify-center shadow-md shadow-emerald-600/20 group-hover:scale-105 transition shrink-0">
         V
       </div>
       <div class="min-w-0">
-        <div class="flex items-center gap-2">
-          <span class="text-sm font-extrabold tracking-tight text-slate-900">Vapsi</span>
-          <span class="hidden sm:inline text-xs text-slate-400">·</span>
-          <span class="hidden sm:inline text-xs font-medium text-slate-500 truncate">GlowPK Naturals</span>
+        <div class="flex items-center gap-1.5">
+          <span class="text-sm font-extrabold tracking-tight text-slate-900 dark:text-white">Vapsi</span>
+          <span class="hidden sm:inline text-xs text-slate-300 dark:text-slate-600">·</span>
+          <span class="hidden sm:inline text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">GlowPK Naturals</span>
         </div>
         <div class="flex items-center gap-1.5">
           <span id="aws-status-dot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-          <span id="aws-status-text" class="text-[10px] font-semibold text-slate-500 truncate">Connecting AWS…</span>
-          <span class="text-[10px] font-semibold text-slate-400">·</span>
-          <span class="text-[10px] font-bold uppercase tracking-wide text-emerald-700">Synthetic Data</span>
+          <span id="aws-status-text" class="text-[10px] font-bold text-slate-500 dark:text-slate-400 truncate">Connecting AWS…</span>
+          <span class="hidden md:inline text-[10px] text-slate-300 dark:text-slate-600">·</span>
+          <span class="hidden md:inline text-[10px] font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">Synthetic Data</span>
         </div>
       </div>
-    </div>
+    </a>
 
-    <!-- Center: Main Workspace Switcher (Tracks 1-3 vs Track 4) -->
-    <nav class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80 shrink-0">
-      <button
-        id="nav-commerce"
-        onclick="setWorkspace('commerce')"
-        class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-white text-slate-900 shadow-xs"
-      >
+    <!-- Center: True 4-Page Navigation -->
+    <nav class="flex items-center bg-slate-100/90 dark:bg-slate-900/90 p-1 rounded-xl border border-slate-200/80 dark:border-slate-800 shrink-0 overflow-x-auto">
+      <a href="/" id="nav-home" onclick="navigateTo(event, '/')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">
+        Home
+      </a>
+      <a href="/commerce" id="nav-commerce" onclick="navigateTo(event, '/commerce')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap">
         <span>💬 Commerce</span>
-        <span class="text-[10px] font-semibold text-slate-400 hidden md:inline">T1–T3</span>
-        <span id="nav-badge-commerce" class="px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold tabular-nums">0</span>
-      </button>
-      <button
-        id="nav-teams"
-        onclick="setWorkspace('teams')"
-        class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900"
-      >
-        <span>👥 People & Teams</span>
-        <span class="text-[10px] font-semibold text-slate-400 hidden md:inline">T4</span>
-        <span id="nav-badge-teams" class="px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold tabular-nums">0</span>
-      </button>
+        <span id="nav-badge-commerce" class="px-1.5 py-0.2 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 text-[10px] font-extrabold tabular-nums">0</span>
+      </a>
+      <a href="/teams" id="nav-teams" onclick="navigateTo(event, '/teams')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap">
+        <span>👥 Teams</span>
+        <span id="nav-badge-teams" class="px-1.5 py-0.2 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold tabular-nums">0</span>
+      </a>
+      <a href="/operations" id="nav-operations" onclick="navigateTo(event, '/operations')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap">
+        <span>📦 Operations</span>
+        <span id="nav-badge-ops" class="px-1.5 py-0.2 rounded-full bg-sky-100 dark:bg-sky-500/20 text-sky-800 dark:text-sky-300 text-[10px] font-extrabold tabular-nums">0</span>
+      </a>
     </nav>
 
-    <!-- Right: Role Switcher + Quick Actions -->
+    <!-- Right Controls: Role Switcher + Theme Toggle + Reset -->
     <div class="flex items-center gap-2 shrink-0">
       <select
         id="operator-role-select"
         onchange="setOperatorRole(this.value)"
-        title="Track 4 Delegation: Switch between Owner and Staff Operator to see approval guardrails"
-        class="hidden xl:block bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:outline-none focus:border-emerald-500"
+        title="Track 4 Delegation: Switch between Store Owner and Staff Operator"
+        class="hidden xl:block bg-white/80 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:border-emerald-500"
       >
-        <option value="owner">👤 Role: Store Owner</option>
-        <option value="staff">🧑‍💻 Role: Hamza (Staff)</option>
+        <option value="owner">👤 Owner</option>
+        <option value="staff">🧑‍💻 Staff: Hamza</option>
       </select>
 
       <button
-        id="btn-time-travel"
-        onclick="triggerTimeTravel()"
-        class="px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 text-xs font-bold transition flex items-center gap-1"
-        title="Advance store clock +30 days for automated replenishment nudges"
+        id="theme-toggle-btn"
+        onclick="toggleTheme()"
+        class="h-8 px-2.5 rounded-lg bg-white/90 dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-amber-300 flex items-center gap-1 transition shadow-2xs"
+        title="Switch between Light Mode and Dark Mode"
       >
-        <span>⏩ +30d</span>
-        <span id="day-offset-badge" class="hidden px-1 rounded bg-sky-200/80 text-[10px]"></span>
-      </button>
-
-      <button
-        onclick="openDrawer('inventory')"
-        class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold transition flex items-center gap-1.5 shadow-2xs"
-      >
-        <span>📦 Ops</span>
-        <span id="dispatch-count-badge" class="px-1.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold tabular-nums">0</span>
+        <span id="theme-icon">🌙</span>
+        <span id="theme-label" class="hidden sm:inline">Dark</span>
       </button>
 
       <button
         onclick="resetDemo()"
-        class="w-8 h-8 rounded-lg bg-white hover:bg-rose-50 border border-slate-200 hover:border-rose-200 text-slate-500 hover:text-rose-600 text-xs font-bold flex items-center justify-center transition"
+        class="w-8 h-8 rounded-lg bg-white/90 dark:bg-slate-900 hover:bg-rose-50 dark:hover:bg-rose-950/60 border border-slate-200 dark:border-slate-700 hover:border-rose-300 dark:hover:border-rose-700 text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 text-xs font-bold flex items-center justify-center transition"
         title="Reset synthetic demo data"
       >
         ↺
@@ -115,247 +162,353 @@
     </div>
   </header>
 
-  <!-- CLEAN KPI TELEMETRY RIBBON (4 Balanced Metrics — Never Crowded) -->
-  <section class="bg-white border-b border-slate-200 px-4 lg:px-6 py-2.5 shrink-0">
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-      <div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/70">
-        <div>
-          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Order Triage Speed</div>
-          <div class="flex items-baseline gap-1.5 mt-0.5">
-            <span class="text-base font-extrabold text-slate-900 tabular-nums">12s</span>
-            <span class="text-[11px] text-slate-400 line-through">4m</span>
-          </div>
-        </div>
-        <span id="kpi-time-saved" class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full tabular-nums">0.0m saved</span>
-      </div>
-
-      <div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/70">
-        <div>
-          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">AOV Lift (Upsells)</div>
-          <div id="kpi-aov-lift" class="text-base font-extrabold text-emerald-700 mt-0.5 tabular-nums">+Rs. 0</div>
-        </div>
-        <span id="kpi-orders-count" class="text-[11px] font-semibold text-slate-600 bg-white border border-slate-200 px-2 py-0.5 rounded-full tabular-nums">0 orders</span>
-      </div>
-
-      <div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/70">
-        <div>
-          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Retention Recovered</div>
-          <div id="kpi-retention" class="text-base font-extrabold text-sky-700 mt-0.5 tabular-nums">Rs. 0</div>
-        </div>
-        <span id="kpi-rto-saved" class="text-[11px] font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-full tabular-nums">Rs. 0 RTO saved</span>
-      </div>
-
-      <div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/70">
-        <div>
-          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Team & Hiring (T4)</div>
-          <div id="kpi-team-active" class="text-base font-extrabold text-slate-900 mt-0.5 tabular-nums">2/4 On Shift</div>
-        </div>
-        <span id="kpi-applicants-pending" class="text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full tabular-nums">2 applicants</span>
-      </div>
-    </div>
-  </section>
-
   <!-- TOAST NOTIFICATIONS -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- ===================================================================== -->
-  <!-- WORKSPACE 1: COMMERCE HUB (TRACKS 1, 2, 3)                            -->
+  <!-- PAGE 1: HOMEPAGE (/) — LOW-SHADE HERO + 4 TRACK LAUNCHPAD             -->
   <!-- ===================================================================== -->
-  <main id="workspace-commerce" class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 lg:p-5 min-h-0 overflow-hidden">
+  <section id="page-home" class="flex-1 overflow-y-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8 space-y-6">
 
-    <!-- LEFT (5 Cols): Authentic WhatsApp Business Simulator -->
-    <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col min-h-0 overflow-hidden">
-      <!-- Authentic WhatsApp Emerald Header -->
-      <div class="bg-[#075E54] text-white px-4 py-3 shrink-0">
-        <div class="flex items-center justify-between gap-2 mb-2">
-          <div class="flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-emerald-300"></span>
-            <span class="text-xs font-bold tracking-wide">WhatsApp Customer Simulator</span>
+      <!-- HERO CARD WITH LOW-SHADE BACKGROUND PHOTOGRAPHY + GRADIENT VIGNETTE -->
+      <div class="relative overflow-hidden rounded-3xl border border-slate-200/90 dark:border-slate-800/90 bg-white/90 dark:bg-slate-900/85 shadow-xl shadow-slate-200/50 dark:shadow-black/40">
+        <!-- Low-Shade Editorial Photo Layer -->
+        <div class="hero-photo-layer absolute inset-0 opacity-[0.13] dark:opacity-[0.20] blur-[1px] scale-105 pointer-events-none"></div>
+        <!-- Soft Gradient Vignette Overlay for 100% Text Readability -->
+        <div class="absolute inset-0 bg-gradient-to-br from-white/92 via-white/80 to-emerald-50/70 dark:from-slate-950/92 dark:via-slate-950/82 dark:to-emerald-950/60 pointer-events-none"></div>
+        <!-- Warm Gold + Emerald Ambient Glow Blobs -->
+        <div class="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-emerald-400/20 dark:bg-emerald-500/20 blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -right-24 w-80 h-80 rounded-full bg-amber-400/20 dark:bg-amber-500/15 blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10 px-6 sm:px-10 py-10 lg:py-12">
+          <div class="max-w-3xl space-y-5">
+            <!-- Eyebrow Badges -->
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                AWSome Build Hackathon 1.0 · All 4 Tracks
+              </span>
+              <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold bg-amber-500/15 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/30">
+                🛡️ Rule 3 Human-in-the-Loop · Synthetic Data
+              </span>
+            </div>
+
+            <!-- Headline -->
+            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.1]">
+              Karobar, <span class="bg-gradient-to-r from-emerald-600 via-teal-500 to-amber-500 bg-clip-text text-transparent">Redefined.</span>
+            </h1>
+
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
+              Pakistani SMBs run everything on WhatsApp and from memory. <strong>Vapsi</strong> turns messy Roman Urdu, Urdu (اردو), and voice notes into 1-click approved orders, COD fraud protection, 30-day repeat sales, and small-team shift management — powered live by <strong>Amazon Bedrock</strong> &amp; <strong>Amazon DynamoDB</strong>.
+            </p>
+
+            <!-- Action CTAs (Navigate to Dedicated Pages) -->
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <a href="/commerce" onclick="navigateTo(event, '/commerce')" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg shadow-emerald-600/25 transition flex items-center gap-2">
+                <span>💬 Launch Commerce Co-Pilot</span>
+                <span>→</span>
+              </a>
+              <a href="/teams" onclick="navigateTo(event, '/teams')" class="px-5 py-3 rounded-xl bg-white/90 dark:bg-slate-800/90 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-bold text-sm transition flex items-center gap-2 shadow-xs">
+                <span>👥 Open People &amp; Teams</span>
+                <span>→</span>
+              </a>
+              <a href="/operations" onclick="navigateTo(event, '/operations')" class="px-4 py-3 rounded-xl bg-slate-100/80 dark:bg-slate-900/70 hover:bg-slate-200/70 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700/80 text-slate-700 dark:text-slate-300 font-bold text-sm transition">
+                📦 Inventory &amp; COD Dispatch
+              </a>
+            </div>
           </div>
-          <span class="text-[10px] font-semibold bg-white/15 px-2 py-0.5 rounded-full">Roman Urdu · اردو · Voice</span>
-        </div>
 
-        <div class="flex items-center gap-2">
-          <select
-            id="customer-select"
-            onchange="onSelectCustomer(this.value)"
-            class="flex-1 bg-white/15 hover:bg-white/20 text-white border border-white/25 rounded-lg px-2.5 py-1.5 text-xs font-semibold focus:outline-none"
-          ></select>
-          <span id="customer-risk-badge" class="text-[10px] font-extrabold uppercase px-2 py-1 rounded-md shrink-0"></span>
-        </div>
-
-        <div id="customer-meta-bar" class="mt-1.5 text-[11px] text-emerald-100/90 flex flex-wrap items-center gap-x-2.5 gap-y-0.5"></div>
-      </div>
-
-      <!-- Subtle Scenario Strip (Clean Neutral Chips) -->
-      <div class="bg-slate-50 border-b border-slate-200 px-3.5 py-2 shrink-0">
-        <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 scroll-clean">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 shrink-0 mr-1">Try:</span>
-          <button onclick="fireScenario('upsell')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-slate-700 hover:text-emerald-800 font-semibold transition">
-            Serum Upsell
-          </button>
-          <button onclick="fireScenario('inquiry')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-lg bg-white hover:bg-sky-50 border border-slate-200 hover:border-sky-300 text-slate-700 hover:text-sky-800 font-semibold transition">
-            Lahore Inquiry
-          </button>
-          <button onclick="fireScenario('highrisk')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 border border-slate-200 hover:border-rose-300 text-slate-700 hover:text-rose-800 font-semibold transition">
-            High-Risk COD
-          </button>
-          <button onclick="fireScenario('complaint')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-lg bg-white hover:bg-amber-50 border border-slate-200 hover:border-amber-300 text-slate-700 hover:text-amber-800 font-semibold transition">
-            Complaint
-          </button>
-          <button onclick="fireScenario('urduvoice')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-lg bg-white hover:bg-purple-50 border border-slate-200 hover:border-purple-300 text-slate-700 hover:text-purple-800 font-semibold transition">
-            🎙️ Urdu Voice
-          </button>
-        </div>
-      </div>
-
-      <!-- Chat Feed -->
-      <div id="chat-log" class="flex-1 overflow-y-auto wa-wallpaper p-4 space-y-2.5 scroll-clean"></div>
-
-      <!-- Clean Composer + Mic -->
-      <div class="bg-slate-100 border-t border-slate-200 p-3 shrink-0">
-        <div class="flex items-center justify-between mb-1.5 px-0.5">
-          <span id="mic-status" class="text-[11px] text-slate-500">Type any Roman Urdu / Urdu message or tap 🎤</span>
-          <button
-            id="voice-lang-btn"
-            onclick="toggleVoiceLang()"
-            class="text-[10px] font-bold px-2 py-0.5 rounded bg-white hover:bg-slate-50 text-slate-600 border border-slate-200"
-          >
-            Mic: ur-PK
-          </button>
-        </div>
-        <form onsubmit="handleChatSubmit(event)" class="flex items-center gap-2">
-          <button
-            type="button"
-            id="btn-mic"
-            onclick="toggleVoiceRecording()"
-            class="w-9 h-9 rounded-full bg-white hover:bg-slate-50 border border-slate-300 flex items-center justify-center text-sm transition shrink-0 shadow-2xs"
-            title="Speak a live WhatsApp voice note"
-          >
-            🎤
-          </button>
-          <input
-            id="chat-input"
-            type="text"
-            dir="auto"
-            autocomplete="off"
-            placeholder="e.g. bhai 1 vitamin c serum bhej dein f-10 islamabad..."
-            class="flex-1 bg-white border border-slate-300 rounded-full px-4 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15"
-          />
-          <button
-            type="submit"
-            id="btn-send"
-            class="px-4 h-9 rounded-full bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold text-xs transition shrink-0 shadow-xs"
-          >
-            Send
-          </button>
-        </form>
-      </div>
-    </section>
-
-    <!-- RIGHT (7 Cols): Owner JIT Approval Console -->
-    <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col min-h-0 overflow-hidden">
-      <div class="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
-        <div>
-          <div class="flex items-center gap-2">
-            <h2 class="text-sm font-extrabold text-slate-900">Just-In-Time Approval Queue</h2>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
-              Rule 3 · Human Approval Required
-            </span>
+          <!-- Compact Hero Impact Strip -->
+          <div class="mt-8 pt-6 border-t border-slate-200/70 dark:border-slate-800/80 grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+              <div class="text-xl font-extrabold text-slate-900 dark:text-white tabular-nums">12s <span class="text-xs font-semibold text-slate-400 line-through">4m</span></div>
+              <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Avg WhatsApp order triage</div>
+            </div>
+            <div>
+              <div class="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">80%+ COD</div>
+              <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Built for Pakistani RTO fraud defense</div>
+            </div>
+            <div>
+              <div class="text-xl font-extrabold text-amber-600 dark:text-amber-400 tabular-nums">&lt; $1.50</div>
+              <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Serverless AWS cost / 1,000 chats</div>
+            </div>
+            <div>
+              <div id="home-live-orders" class="text-xl font-extrabold text-sky-600 dark:text-sky-400 tabular-nums">4 / 4 Tracks</div>
+              <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Live on AWS Bedrock &amp; DynamoDB</div>
+            </div>
           </div>
-          <p id="role-banner-text" class="text-[11px] text-slate-500 mt-0.5">
-            AI drafts replies & checks stock/COD risk — nothing sends until you click Approve.
-          </p>
-        </div>
-
-        <div class="flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-xs font-bold">
-          <button id="tab-pending" onclick="setConsoleTab('pending')" class="px-3 py-1 rounded-md bg-white text-slate-900 shadow-2xs transition">
-            Pending (<span id="count-pending">0</span>)
-          </button>
-          <button id="tab-resolved" onclick="setConsoleTab('resolved')" class="px-3 py-1 rounded-md text-slate-500 hover:text-slate-800 transition">
-            Resolved (<span id="count-resolved">0</span>)
-          </button>
-          <button id="tab-audit" onclick="setConsoleTab('audit')" class="px-3 py-1 rounded-md text-slate-500 hover:text-slate-800 transition">
-            Audit Log (<span id="count-audit">0</span>)
-          </button>
         </div>
       </div>
 
-      <div id="console-body" class="flex-1 overflow-y-auto p-4 lg:p-5 space-y-4 bg-slate-50/60 scroll-clean"></div>
-    </section>
-  </main>
-
-  <!-- ===================================================================== -->
-  <!-- WORKSPACE 2: PEOPLE & TEAMS (TRACK 4 — IN DEPTH)                      -->
-  <!-- ===================================================================== -->
-  <main id="workspace-teams" class="hidden flex-1 flex flex-col min-h-0 overflow-hidden p-4 lg:p-5 gap-4">
-    <!-- Track 4 Sub-Navigation -->
-    <div class="bg-white rounded-2xl border border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shrink-0 shadow-2xs">
-      <div class="flex items-center gap-1.5 flex-wrap">
-        <button id="t4-tab-hiring" onclick="setTeamTab('hiring')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white transition">
-          🎯 Hiring & Screening <span id="t4-count-hiring" class="ml-1 px-1.5 py-0.2 rounded-full bg-white/20 text-[10px]">0</span>
-        </button>
-        <button id="t4-tab-shifts" onclick="setTeamTab('shifts')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 transition">
-          📅 Shifts & Attendance
-        </button>
-        <button id="t4-tab-training" onclick="setTeamTab('training')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 transition">
-          🎓 Onboarding & SOP Coach
-        </button>
-        <button id="t4-tab-handover" onclick="setTeamTab('handover')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 transition">
-          📢 Shift Handover & Sync
-        </button>
-      </div>
-      <span class="text-[11px] font-medium text-slate-500">
-        Track 04 · Managing a small Pakistani SMB team without an HR department
-      </span>
-    </div>
-
-    <!-- Track 4 Dynamic Body -->
-    <div id="teams-body" class="flex-1 min-h-0 overflow-y-auto scroll-clean"></div>
-  </main>
-
-  <!-- SLIDE-OVER OPERATIONS DRAWER (Inventory, Live Guardrails, COD Dispatch) -->
-  <div id="drawer-backdrop" onclick="closeDrawer()" class="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] z-40 hidden"></div>
-  <aside id="side-drawer" class="fixed top-0 right-0 h-full w-full max-w-xl bg-white border-l border-slate-200 z-50 transform translate-x-full transition-transform duration-200 flex flex-col shadow-2xl">
-    <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+      <!-- 4 CLICKABLE TRACK LAUNCH CARDS -->
       <div>
-        <h3 class="text-sm font-extrabold text-slate-900">Store Operations & Guardrails</h3>
-        <p class="text-[11px] text-slate-500">GlowPK Naturals [SYNTHETIC DATA] · Synced with Amazon DynamoDB</p>
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Explore Dedicated Pages by Hackathon Track</h2>
+          <span class="text-xs text-slate-500 dark:text-slate-400">Click any card to open its live workspace</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+          <a href="/commerce" onclick="navigateTo(event, '/commerce')" class="group bg-white/90 dark:bg-slate-900/80 backdrop-blur-sm border border-slate-200 dark:border-slate-800 hover:border-emerald-400 dark:hover:border-emerald-500/60 rounded-2xl p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between gap-4">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">Track 01</span>
+                <span class="text-slate-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition font-bold">→</span>
+              </div>
+              <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Orders &amp; Operations</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Auto-extracts SKUs &amp; cities, deducts DynamoDB stock, flags High COD RTO risk, auto-drafts Supplier Restock POs &amp; COD courier CSVs.</p>
+            </div>
+            <div class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400">Open Commerce Hub →</div>
+          </a>
+
+          <a href="/commerce" onclick="navigateTo(event, '/commerce')" class="group bg-white/90 dark:bg-slate-900/80 backdrop-blur-sm border border-slate-200 dark:border-slate-800 hover:border-purple-400 dark:hover:border-purple-500/60 rounded-2xl p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between gap-4">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-purple-50 dark:bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-500/30">Track 02</span>
+                <span class="text-slate-400 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition font-bold">→</span>
+              </div>
+              <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Customers (Text &amp; Voice)</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Handles Roman Urdu, Urdu script (اردو), English, and live microphone voice notes (🎤) for support, delayed parcel complaints &amp; follow-ups.</p>
+            </div>
+            <div class="text-[11px] font-bold text-purple-700 dark:text-purple-400">Test WhatsApp &amp; Voice →</div>
+          </a>
+
+          <a href="/commerce" onclick="navigateTo(event, '/commerce')" class="group bg-white/90 dark:bg-slate-900/80 backdrop-blur-sm border border-slate-200 dark:border-slate-800 hover:border-sky-400 dark:hover:border-sky-500/60 rounded-2xl p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between gap-4">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-500/30">Track 03</span>
+                <span class="text-slate-400 group-hover:text-sky-600 dark:group-hover:text-sky-400 transition font-bold">→</span>
+              </div>
+              <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Growth &amp; Retention</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Lifts Average Order Value (+Rs. 1,200) via margin-aware bundles within live guardrails, and automates +30-day consumable reorder nudges.</p>
+            </div>
+            <div class="text-[11px] font-bold text-sky-700 dark:text-sky-400">Try Upsells &amp; +30d Loop →</div>
+          </a>
+
+          <a href="/teams" onclick="navigateTo(event, '/teams')" class="group bg-white/90 dark:bg-slate-900/80 backdrop-blur-sm border border-slate-200 dark:border-slate-800 hover:border-amber-400 dark:hover:border-amber-500/60 rounded-2xl p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between gap-4">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30">Track 04</span>
+                <span class="text-slate-400 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition font-bold">→</span>
+              </div>
+              <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">People &amp; Teams</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">WhatsApp hiring &amp; AI fit scoring (Rule 3 human gate before rejecting), live shifts &amp; leaves, Roman Urdu SOP Coach, and AI shift handovers.</p>
+            </div>
+            <div class="text-[11px] font-bold text-amber-700 dark:text-amber-400">Open People &amp; Teams →</div>
+          </a>
+        </div>
       </div>
-      <button onclick="closeDrawer()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm">✕</button>
+
+      <!-- LIVE AWS ARCHITECTURE PIPELINE STRIP -->
+      <div class="bg-white/90 dark:bg-slate-900/80 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-900 dark:text-white">Live AWS Serverless Architecture (Rule 1)</span>
+            <span id="home-aws-pill" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">Checking…</span>
+          </div>
+          <span id="home-aws-meta" class="text-[11px] font-mono text-slate-500 dark:text-slate-400">Region: ap-southeast-2 · Table: VapsiEvents</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800">
+            <div class="font-extrabold text-slate-900 dark:text-white mb-0.5">1. WhatsApp Input</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">Unscripted Roman Urdu, Urdu (اردو), English &amp; live voice notes.</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800">
+            <div class="font-extrabold text-orange-700 dark:text-orange-400 mb-0.5">2. Amazon Bedrock</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">Nova Lite parses intent, SKU, COD risk, upsells, hiring fit &amp; SOPs.</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800">
+            <div class="font-extrabold text-sky-700 dark:text-sky-400 mb-0.5">3. Amazon DynamoDB</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">Single-table persistence (VapsiEvents) for stock, staff, cards &amp; audit.</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800">
+            <div class="font-extrabold text-emerald-700 dark:text-emerald-400 mb-0.5">4. Rule 3 Human Gate</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">Explicit human approval before messaging, rejecting, or shipping.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- PAGE 2: COMMERCE HUB (/commerce — TRACKS 1, 2, 3)                     -->
+  <!-- ===================================================================== -->
+  <section id="page-commerce" class="hidden flex-1 flex flex-col min-h-0 overflow-hidden">
+    <!-- Dedicated Commerce KPI Strip -->
+    <div class="bg-white/80 dark:bg-slate-950/75 backdrop-blur-sm border-b border-slate-200/80 dark:border-slate-800 px-4 lg:px-6 py-2.5 shrink-0">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 flex-1 min-w-[280px]">
+          <div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-900/90 border border-slate-200/70 dark:border-slate-800">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Order Triage</div>
+              <div class="text-sm font-extrabold text-slate-900 dark:text-white tabular-nums">12s <span class="text-[10px] text-slate-400 line-through">4m</span></div>
+            </div>
+            <span id="kpi-time-saved" class="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 px-2 py-0.5 rounded-full tabular-nums">0.0m</span>
+          </div>
+
+          <div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-900/90 border border-slate-200/70 dark:border-slate-800">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">AOV Lift</div>
+              <div id="kpi-aov-lift" class="text-sm font-extrabold text-emerald-700 dark:text-emerald-400 tabular-nums">+Rs. 0</div>
+            </div>
+            <span id="kpi-orders-count" class="text-[10px] font-semibold text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-0.5 rounded-full tabular-nums">0 orders</span>
+          </div>
+
+          <div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-900/90 border border-slate-200/70 dark:border-slate-800">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Retention</div>
+              <div id="kpi-retention" class="text-sm font-extrabold text-sky-700 dark:text-sky-400 tabular-nums">Rs. 0</div>
+            </div>
+            <span id="kpi-rto-saved" class="text-[10px] font-bold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 px-2 py-0.5 rounded-full tabular-nums">Rs. 0 RTO</span>
+          </div>
+
+          <div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-900/90 border border-slate-200/70 dark:border-slate-800">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">COD Dispatch</div>
+              <div id="kpi-dispatch-ready" class="text-sm font-extrabold text-slate-900 dark:text-white tabular-nums">0 ready</div>
+            </div>
+            <a href="/operations" onclick="navigateTo(event, '/operations')" class="text-[10px] font-bold text-sky-700 dark:text-sky-400 hover:underline">View →</a>
+          </div>
+        </div>
+
+        <button
+          id="btn-time-travel"
+          onclick="triggerTimeTravel()"
+          class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-xs transition flex items-center gap-1.5 shrink-0"
+          title="Advance store clock +30 days to trigger automated replenishment nudges"
+        >
+          <span>⏩ Simulate +30 Days</span>
+          <span id="day-offset-badge" class="hidden px-1.5 py-0.2 rounded bg-white/20 text-[10px]"></span>
+        </button>
+      </div>
     </div>
 
-    <div class="px-5 pt-3 border-b border-slate-200 flex gap-5 text-xs font-bold">
-      <button id="dtab-inventory" onclick="setDrawerTab('inventory')" class="pb-2.5 border-b-2 border-emerald-600 text-emerald-700">
-        Inventory (8 SKUs)
-      </button>
-      <button id="dtab-guardrails" onclick="setDrawerTab('guardrails')" class="pb-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-900">
-        Live AI Guardrails
-      </button>
-      <button id="dtab-dispatch" onclick="setDrawerTab('dispatch')" class="pb-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-900">
-        COD Dispatch (<span id="drawer-dispatch-count">0</span>)
-      </button>
-    </div>
+    <!-- Split Workspace -->
+    <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 lg:p-5 min-h-0 overflow-hidden">
+      <!-- Left (5 cols): WhatsApp Business Simulator -->
+      <div class="lg:col-span-5 bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col min-h-[520px] lg:min-h-0 overflow-hidden">
+        <div class="bg-[#075E54] dark:bg-[#111b21] text-white px-4 py-3 border-b border-emerald-900/40 dark:border-slate-800 shrink-0">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span class="text-xs font-bold tracking-wide">WhatsApp Customer Simulator</span>
+            </div>
+            <span class="text-[10px] font-semibold bg-white/15 px-2 py-0.5 rounded-full">Roman Urdu · اردو · Voice</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="customer-select" onchange="onSelectCustomer(this.value)" class="flex-1 bg-white/15 hover:bg-white/20 text-white border border-white/25 rounded-lg px-2.5 py-1.5 text-xs font-semibold focus:outline-none"></select>
+            <span id="customer-risk-badge" class="text-[10px] font-extrabold uppercase px-2 py-1 rounded-md shrink-0"></span>
+          </div>
+          <div id="customer-meta-bar" class="mt-1.5 text-[11px] text-emerald-100/85 flex flex-wrap items-center gap-x-2.5 gap-y-0.5"></div>
+        </div>
 
-    <div id="drawer-content" class="flex-1 overflow-y-auto p-5 bg-slate-50/50 scroll-clean"></div>
-  </aside>
+        <!-- Scenario Quick-Select Bar -->
+        <div class="bg-slate-50 dark:bg-slate-950/60 border-b border-slate-200 dark:border-slate-800 px-3.5 py-2 shrink-0">
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 scroll-clean">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 shrink-0 mr-1">Try:</span>
+            <button onclick="fireScenario('upsell')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-semibold transition">Serum Upsell</button>
+            <button onclick="fireScenario('inquiry')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 hover:bg-sky-50 dark:hover:bg-sky-950/60 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-semibold transition">Lahore Inquiry</button>
+            <button onclick="fireScenario('highrisk')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 hover:bg-rose-50 dark:hover:bg-rose-950/60 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-semibold transition">High-Risk COD</button>
+            <button onclick="fireScenario('complaint')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 hover:bg-amber-50 dark:hover:bg-amber-950/60 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-semibold transition">Complaint</button>
+            <button onclick="fireScenario('urduvoice')" class="shrink-0 text-[11px] px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 hover:bg-purple-50 dark:hover:bg-purple-950/60 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-semibold transition">🎙️ Urdu Voice</button>
+          </div>
+        </div>
+
+        <div id="chat-log" class="flex-1 overflow-y-auto wa-wallpaper p-4 space-y-2.5 scroll-clean"></div>
+
+        <div class="bg-slate-100 dark:bg-[#111b21] border-t border-slate-200 dark:border-slate-800 p-3 shrink-0">
+          <div class="flex items-center justify-between mb-1.5 px-0.5">
+            <span id="mic-status" class="text-[11px] text-slate-500 dark:text-slate-400">Type Roman Urdu / اردو or tap 🎤 to speak</span>
+            <button id="voice-lang-btn" onclick="toggleVoiceLang()" class="text-[10px] font-bold px-2 py-0.5 rounded bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">Mic: ur-PK</button>
+          </div>
+          <form onsubmit="handleChatSubmit(event)" class="flex items-center gap-2">
+            <button type="button" id="btn-mic" onclick="toggleVoiceRecording()" class="w-9 h-9 rounded-full bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 flex items-center justify-center text-sm transition shrink-0" title="Live WhatsApp Voice Note">🎤</button>
+            <input id="chat-input" type="text" dir="auto" autocomplete="off" placeholder="e.g. bhai 1 vitamin c serum bhej dein f-10 islamabad..." class="flex-1 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-full px-4 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500" />
+            <button type="submit" id="btn-send" class="px-4 h-9 rounded-full bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold text-xs transition shrink-0">Send</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Right (7 cols): JIT Approval Console -->
+      <div class="lg:col-span-7 bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col min-h-[520px] lg:min-h-0 overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 shrink-0">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="text-sm font-extrabold text-slate-900 dark:text-white">Just-In-Time Approval Queue</h2>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30">Rule 3 · Human Gate</span>
+            </div>
+            <p id="role-banner-text" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">AI drafts replies &amp; checks stock/COD risk — nothing dispatches until you approve.</p>
+          </div>
+          <div class="flex items-center bg-slate-100 dark:bg-slate-950 p-0.5 rounded-lg border border-slate-200 dark:border-slate-800 text-xs font-bold">
+            <button id="tab-pending" onclick="setConsoleTab('pending')" class="px-3 py-1 rounded-md transition">Pending (<span id="count-pending">0</span>)</button>
+            <button id="tab-resolved" onclick="setConsoleTab('resolved')" class="px-3 py-1 rounded-md transition">Resolved (<span id="count-resolved">0</span>)</button>
+            <button id="tab-audit" onclick="setConsoleTab('audit')" class="px-3 py-1 rounded-md transition">Audit (<span id="count-audit">0</span>)</button>
+          </div>
+        </div>
+        <div id="console-body" class="flex-1 overflow-y-auto p-4 lg:p-5 space-y-4 bg-slate-50/50 dark:bg-slate-950/35 scroll-clean"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- PAGE 3: PEOPLE & TEAMS (/teams — TRACK 04 IN DEPTH)                   -->
+  <!-- ===================================================================== -->
+  <section id="page-teams" class="hidden flex-1 overflow-y-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+      <div class="bg-white/90 dark:bg-slate-900/85 backdrop-blur-sm rounded-2xl border border-slate-200 dark:border-slate-800 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900 dark:text-white">People &amp; Teams Hub <span class="text-xs font-bold text-amber-600 dark:text-amber-400 ml-1">Track 04</span></h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Hiring, shifts &amp; attendance, Roman Urdu onboarding &amp; SOP coaching, and AI shift handovers without an HR department.</p>
+        </div>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button id="t4-tab-hiring" onclick="setTeamTab('hiring')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition">🎯 Hiring <span id="t4-count-hiring" class="ml-1 px-1.5 py-0.2 rounded-full bg-white/25 text-[10px]">0</span></button>
+          <button id="t4-tab-shifts" onclick="setTeamTab('shifts')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition">📅 Shifts</button>
+          <button id="t4-tab-training" onclick="setTeamTab('training')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition">🎓 Onboarding &amp; Coach</button>
+          <button id="t4-tab-handover" onclick="setTeamTab('handover')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition">📢 Shift Handover</button>
+        </div>
+      </div>
+      <div id="teams-body"></div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- PAGE 4: STORE OPERATIONS (/operations — DEDICATED FULL PAGE)          -->
+  <!-- ===================================================================== -->
+  <section id="page-operations" class="hidden flex-1 overflow-y-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+      <div class="bg-white/90 dark:bg-slate-900/85 backdrop-blur-sm rounded-2xl border border-slate-200 dark:border-slate-800 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900 dark:text-white">Store Operations Center</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">GlowPK Naturals [SYNTHETIC DATA] · Real-time DynamoDB inventory, live Bedrock guardrails &amp; courier COD dispatch.</p>
+        </div>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button id="ops-tab-inventory" onclick="setOpsTab('inventory')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition">📦 Inventory (8 SKUs)</button>
+          <button id="ops-tab-guardrails" onclick="setOpsTab('guardrails')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition">🛡️ Live AI Guardrails</button>
+          <button id="ops-tab-dispatch" onclick="setOpsTab('dispatch')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition">🚚 COD Dispatch (<span id="ops-dispatch-count">0</span>)</button>
+        </div>
+      </div>
+      <div id="ops-body"></div>
+    </div>
+  </section>
 
   <script>
     // =========================================================================
-    // Application State
+    // Multi-Page Router & App State
     // =========================================================================
     let appState = null;
-    let activeWorkspace = "commerce"; // "commerce" | "teams"
-    let activeTeamTab = "hiring";     // "hiring" | "shifts" | "training" | "handover"
-    let operatorRole = "owner";       // "owner" | "staff"
+    let currentRoute = "/";       // "/" | "/commerce" | "/teams" | "/operations"
+    let activeTeamTab = "hiring"; // "hiring" | "shifts" | "training" | "handover"
+    let activeOpsTab = "inventory"; // "inventory" | "guardrails" | "dispatch"
+    let operatorRole = "owner";
     let selectedCustomerId = "CUST-01";
     let activeConsoleTab = "pending";
-    let activeDrawerTab = "inventory";
     let isBusy = false;
     let recognition = null;
     let isRecording = false;
     let voiceLang = "ur-PK";
     let pendingVoiceFlag = false;
+
+    const VALID_ROUTES = ["/", "/commerce", "/teams", "/operations"];
 
     const SCENARIOS = {
       upsell: { customerId: "CUST-01", text: "bhai 1 vitamin c serum bhej dein f-10 islamabad, cod ho jayegi?", isVoice: false },
@@ -381,14 +534,84 @@
     };
 
     // =========================================================================
+    // Theme (Light & Dark Mode)
+    // =========================================================================
+    function syncThemeButton() {
+      const isDark = document.documentElement.classList.contains("dark");
+      document.getElementById("theme-icon").textContent = isDark ? "☀️" : "🌙";
+      document.getElementById("theme-label").textContent = isDark ? "Light" : "Dark";
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle("dark");
+      localStorage.setItem("vapsi-theme", isDark ? "dark" : "light");
+      syncThemeButton();
+    }
+
+    // =========================================================================
+    // Multi-Page Navigation (History API — real /commerce, /teams, /operations)
+    // =========================================================================
+    function resolveRoute(pathname) {
+      const clean = (pathname || "/").replace(/\/+$/, "") || "/";
+      return VALID_ROUTES.includes(clean) ? clean : "/";
+    }
+
+    function navigateTo(event, route) {
+      if (event) event.preventDefault();
+      const target = resolveRoute(route);
+      if (window.location.pathname !== target) {
+        history.pushState({ route: target }, "", target);
+      }
+      currentRoute = target;
+      applyActivePage();
+    }
+
+    window.addEventListener("popstate", () => {
+      currentRoute = resolveRoute(window.location.pathname);
+      applyActivePage();
+    });
+
+    function applyActivePage() {
+      const pages = {
+        "/": "page-home",
+        "/commerce": "page-commerce",
+        "/teams": "page-teams",
+        "/operations": "page-operations",
+      };
+      const navIds = {
+        "/": "nav-home",
+        "/commerce": "nav-commerce",
+        "/teams": "nav-teams",
+        "/operations": "nav-operations",
+      };
+
+      // Lock body height only on split-screen Commerce page on desktop
+      if (currentRoute === "/commerce") {
+        document.body.classList.add("lg:h-screen", "lg:overflow-hidden");
+      } else {
+        document.body.classList.remove("lg:h-screen", "lg:overflow-hidden");
+      }
+
+      for (const [route, elId] of Object.entries(pages)) {
+        document.getElementById(elId).classList.toggle("hidden", route !== currentRoute);
+      }
+      for (const [route, navId] of Object.entries(navIds)) {
+        const el = document.getElementById(navId);
+        const active = route === currentRoute;
+        el.className = active
+          ? "px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs"
+          : "px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white";
+      }
+
+      window.scrollTo({ top: 0, behavior: "instant" });
+      if (appState) renderActivePage();
+    }
+
+    // =========================================================================
     // Utilities
     // =========================================================================
     function esc(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+      return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
     function fmtPKR(n) {
@@ -397,11 +620,8 @@
 
     function fmtTime(iso) {
       if (!iso) return "";
-      try {
-        return new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      } catch {
-        return "";
-      }
+      try { return new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); }
+      catch { return ""; }
     }
 
     function showToast(message, type = "emerald") {
@@ -411,64 +631,40 @@
         rose: "bg-rose-600 text-white border-rose-700",
         sky: "bg-sky-700 text-white border-sky-800",
       };
-      const container = document.getElementById("toast-container");
+      const c = document.getElementById("toast-container");
       const el = document.createElement("div");
-      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-lg text-xs font-bold max-w-md transition ${styles[type] || styles.emerald}`;
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-xl text-xs font-bold max-w-md transition ${styles[type] || styles.emerald}`;
       el.textContent = message;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = "0";
-        setTimeout(() => el.remove(), 250);
-      }, 3600);
+      c.appendChild(el);
+      setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 250); }, 3500);
     }
 
-    // =========================================================================
-    // Navigation & Role Controls
-    // =========================================================================
-    function setWorkspace(ws) {
-      activeWorkspace = ws;
-      document.getElementById("workspace-commerce").classList.toggle("hidden", ws !== "commerce");
-      document.getElementById("workspace-teams").classList.toggle("hidden", ws !== "teams");
-
-      const btnC = document.getElementById("nav-commerce");
-      const btnT = document.getElementById("nav-teams");
-      btnC.className = ws === "commerce"
-        ? "px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-white text-slate-900 shadow-xs"
-        : "px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900";
-      btnT.className = ws === "teams"
-        ? "px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-white text-slate-900 shadow-xs"
-        : "px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900";
-
-      renderAll();
-    }
-
-    function setTeamTab(tab) {
-      activeTeamTab = tab;
-      renderTeamsWorkspace();
-    }
+    function setTeamTab(tab) { activeTeamTab = tab; renderTeamsPage(); }
+    function setOpsTab(tab) { activeOpsTab = tab; renderOperationsPage(); }
+    function setConsoleTab(tab) { activeConsoleTab = tab; renderConsolePane(); }
 
     function setOperatorRole(role) {
       operatorRole = role;
-      const banner = document.getElementById("role-banner-text");
-      if (role === "staff") {
-        banner.textContent = "Staff Shift Mode (Hamza): Routine orders allowed within guardrails; High-Risk COD orders require Store Owner escalation.";
-        showToast("Switched to Staff Operator Mode (Hamza) — High-Risk COD approvals now require Owner!", "sky");
-      } else {
-        banner.textContent = "AI drafts replies & checks stock/COD risk — nothing sends until you click Approve.";
-        showToast("Switched to Store Owner (Full Approval Control).", "emerald");
+      const b = document.getElementById("role-banner-text");
+      if (b) {
+        b.textContent = role === "staff"
+          ? "Staff Shift Mode (Hamza): Routine orders allowed; High-Risk COD orders require Owner escalation."
+          : "AI drafts replies & checks stock/COD risk — nothing dispatches until you approve.";
       }
-      renderConsolePane();
+      showToast(role === "staff" ? "Switched to Staff Mode (Hamza) — High-Risk COD locked for Owner!" : "Switched to Store Owner (Full Control).", role === "staff" ? "sky" : "emerald");
+      if (currentRoute === "/commerce") renderConsolePane();
     }
 
     // =========================================================================
-    // API Calls — Tracks 1–3
+    // API Calls
     // =========================================================================
     async function fetchState() {
       try {
         const res = await fetch("/api/state");
         if (!res.ok) throw new Error("Failed to load operational state");
         appState = await res.json();
-        renderAll();
+        renderHeaderBadges();
+        renderActivePage();
       } catch (err) {
         showToast("Error loading state: " + err.message, "rose");
       }
@@ -485,16 +681,17 @@
           body: JSON.stringify({ customer_id: customerId, message: message.trim(), is_voice: isVoice }),
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || "Failed to process message");
+        if (!res.ok) throw new Error(data.detail || "Message failed");
         appState = data.state;
         activeConsoleTab = "pending";
-        renderAll();
-        if (data.action?.analysis?.cod_risk_flag === "HIGH") {
-          showToast("HIGH COD RISK flagged — held for human phone verification!", "rose");
-        } else {
-          const src = data.action?.ai_source === "aws_bedrock" ? "Amazon Bedrock" : "Local AI";
-          showToast(`Action card drafted by ${src} — review & approve.`, "emerald");
-        }
+        renderHeaderBadges();
+        renderActivePage();
+        showToast(
+          data.action?.analysis?.cod_risk_flag === "HIGH"
+            ? "HIGH COD RISK flagged — locked behind Rule 3 verification!"
+            : `Action card drafted by ${data.action?.ai_source === "aws_bedrock" ? "Amazon Bedrock" : "Local AI"}!`,
+          data.action?.analysis?.cod_risk_flag === "HIGH" ? "rose" : "emerald"
+        );
       } catch (err) {
         showToast(err.message, "rose");
       } finally {
@@ -513,23 +710,15 @@
         const res = await fetch(`/api/actions/${encodeURIComponent(actionId)}/approve`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            edited_reply: textarea ? textarea.value : null,
-            include_upsell: true,
-            phone_verified: verifyBox ? verifyBox.checked : false,
-          }),
+          body: JSON.stringify({ edited_reply: textarea ? textarea.value : null, include_upsell: true, phone_verified: verifyBox ? verifyBox.checked : false }),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || "Approval failed");
         appState = data.state;
         if (data.action?.customer_id) selectedCustomerId = data.action.customer_id;
-        renderAll();
-        showToast(
-          data.triggered_restock_card
-            ? "Approved! Low stock hit — Supplier Restock PO card auto-queued."
-            : "Approved! WhatsApp reply sent & DynamoDB inventory updated.",
-          data.triggered_restock_card ? "amber" : "emerald"
-        );
+        renderHeaderBadges();
+        renderActivePage();
+        showToast(data.triggered_restock_card ? "Approved! Low stock hit — Supplier Restock PO card queued." : "Approved! Reply sent & DynamoDB inventory updated.", data.triggered_restock_card ? "amber" : "emerald");
       } catch (err) {
         showToast(err.message, "rose");
       } finally {
@@ -544,12 +733,13 @@
         const res = await fetch(`/api/actions/${encodeURIComponent(actionId)}/reject`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ reason: "Held by merchant for manual verification" }),
+          body: JSON.stringify({ reason: "Held by merchant for verification" }),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || "Hold failed");
         appState = data.state;
-        renderAll();
+        renderHeaderBadges();
+        renderActivePage();
         showToast("Card HELD — zero message sent & zero stock changed.", "amber");
       } catch (err) {
         showToast(err.message, "rose");
@@ -562,21 +752,21 @@
       if (isBusy) return;
       isBusy = true;
       const btn = document.getElementById("btn-time-travel");
-      btn.disabled = true;
+      if (btn) btn.disabled = true;
       try {
         const res = await fetch("/api/demo/time-travel", { method: "POST" });
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || "Time-travel failed");
         appState = data.state;
-        activeWorkspace = "commerce";
         activeConsoleTab = "pending";
-        setWorkspace("commerce");
-        showToast(`Simulated +30 Days: ${data.cards_generated} replenishment nudge(s) queued!`, "sky");
+        renderHeaderBadges();
+        renderActivePage();
+        showToast(`Fast-forwarded +30 Days: ${data.cards_generated} replenishment nudge(s) queued!`, "sky");
       } catch (err) {
         showToast(err.message, "rose");
       } finally {
         isBusy = false;
-        btn.disabled = false;
+        if (btn) btn.disabled = false;
       }
     }
 
@@ -597,8 +787,9 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || "Update failed");
         appState = data.state;
-        renderAll();
-        showToast("Live AI Guardrails updated in DynamoDB & Bedrock prompt!", "emerald");
+        renderHeaderBadges();
+        renderActivePage();
+        showToast("Live Guardrails saved to DynamoDB & injected into Amazon Bedrock!", "emerald");
       } catch (err) {
         showToast(err.message, "rose");
       }
@@ -613,16 +804,15 @@
         appState = data.state;
         selectedCustomerId = "CUST-01";
         activeConsoleTab = "pending";
-        renderAll();
-        showToast("Demo state reset cleanly!", "sky");
+        renderHeaderBadges();
+        renderActivePage();
+        showToast("Synthetic demo state reset cleanly!", "sky");
       } catch (err) {
         showToast(err.message, "rose");
       }
     }
 
-    // =========================================================================
-    // API Calls — Track 4 (People & Teams)
-    // =========================================================================
+    // Track 4 API calls
     function fillApplicantPreset(key) {
       const p = APPLICANT_PRESETS[key];
       if (!p) return;
@@ -635,26 +825,24 @@
     async function submitApplicant(event) {
       event.preventDefault();
       if (isBusy) return;
-      const name = document.getElementById("app-name").value.trim();
-      const role = document.getElementById("app-role").value.trim();
-      const city = document.getElementById("app-city").value.trim();
-      const message = document.getElementById("app-msg").value.trim();
-      if (!name || !message) return;
-
+      const payload = {
+        name: document.getElementById("app-name").value.trim(),
+        role: document.getElementById("app-role").value.trim(),
+        city: document.getElementById("app-city").value.trim(),
+        message: document.getElementById("app-msg").value.trim(),
+      };
+      if (!payload.name || !payload.message) return;
       isBusy = true;
       const btn = document.getElementById("btn-screen-app");
       if (btn) { btn.disabled = true; btn.textContent = "Screening via Bedrock…"; }
       try {
-        const res = await fetch("/api/team/applicant", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name, role, city, message }),
-        });
+        const res = await fetch("/api/team/applicant", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || "Screening failed");
         appState = data.state;
-        renderAll();
-        showToast(`Screened ${data.applicant.name} (Fit ${data.applicant.fit_score}%) — awaiting human decision!`, "emerald");
+        renderHeaderBadges();
+        renderTeamsPage();
+        showToast(`Screened ${data.applicant.name} (Fit ${data.applicant.fit_score}%) — awaiting human review!`, "emerald");
       } catch (err) {
         showToast(err.message, "rose");
       } finally {
@@ -678,22 +866,14 @@
         const res = await fetch(`/api/team/applicants/${encodeURIComponent(appId)}/decision`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            decision,
-            edited_reply: replyEl ? replyEl.value : null,
-            human_confirmed: decision === "SHORTLISTED" ? true : Boolean(box && box.checked),
-          }),
+          body: JSON.stringify({ decision, edited_reply: replyEl ? replyEl.value : null, human_confirmed: decision === "SHORTLISTED" ? true : Boolean(box && box.checked) }),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || "Decision failed");
         appState = data.state;
-        renderAll();
-        showToast(
-          decision === "SHORTLISTED"
-            ? `Shortlisted ${data.applicant.name} & sent interview invite!`
-            : `Rule 3 Verified: Rejected ${data.applicant.name} with polite Roman Urdu reply.`,
-          decision === "SHORTLISTED" ? "emerald" : "amber"
-        );
+        renderHeaderBadges();
+        renderTeamsPage();
+        showToast(decision === "SHORTLISTED" ? `Shortlisted ${data.applicant.name}!` : `Rule 3 Verified: Rejected ${data.applicant.name}.`, decision === "SHORTLISTED" ? "emerald" : "amber");
       } catch (err) {
         showToast(err.message, "rose");
       } finally {
@@ -705,16 +885,13 @@
       if (isBusy) return;
       isBusy = true;
       try {
-        const res = await fetch("/api/team/attendance", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ staff_id: staffId, status }),
-        });
+        const res = await fetch("/api/team/attendance", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ staff_id: staffId, status }) });
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || "Attendance update failed");
         appState = data.state;
-        renderAll();
-        showToast(`Updated ${data.staff.name} → ${status.replace("_", " ")}`, "emerald");
+        renderHeaderBadges();
+        renderTeamsPage();
+        showToast(`${data.staff.name} → ${status.replace("_", " ")}`, "emerald");
       } catch (err) {
         showToast(err.message, "rose");
       } finally {
@@ -724,15 +901,11 @@
 
     async function toggleOnboarding(staffId, moduleId) {
       try {
-        const res = await fetch("/api/team/onboarding/toggle", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ staff_id: staffId, module_id: moduleId }),
-        });
+        const res = await fetch("/api/team/onboarding/toggle", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ staff_id: staffId, module_id: moduleId }) });
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || "Update failed");
         appState = data.state;
-        renderTeamsWorkspace();
+        renderTeamsPage();
       } catch (err) {
         showToast(err.message, "rose");
       }
@@ -745,21 +918,16 @@
       const question = presetQuestion || (input ? input.value.trim() : "");
       if (!question) return;
       if (input && !presetQuestion) input.value = "";
-
       isBusy = true;
       const btn = document.getElementById("btn-ask-coach");
       if (btn) { btn.disabled = true; btn.textContent = "Thinking…"; }
       try {
-        const res = await fetch("/api/team/coach", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ staff_id: staffSelect ? staffSelect.value : "STF-02", question }),
-        });
+        const res = await fetch("/api/team/coach", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ staff_id: staffSelect ? staffSelect.value : "STF-02", question }) });
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || "Coach failed");
         appState = data.state;
-        renderTeamsWorkspace();
-        showToast("SOP Training answer generated in Roman Urdu!", "emerald");
+        renderTeamsPage();
+        showToast("Roman Urdu SOP coaching answer generated!", "emerald");
       } catch (err) {
         showToast(err.message, "rose");
       } finally {
@@ -776,21 +944,17 @@
       const btn = document.getElementById("btn-gen-handover");
       if (btn) { btn.disabled = true; btn.textContent = "Drafting via Bedrock…"; }
       try {
-        const res = await fetch("/api/team/handover", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ from_shift: fromShift, to_shift: toShift }),
-        });
+        const res = await fetch("/api/team/handover", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ from_shift: fromShift, to_shift: toShift }) });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || "Handover generation failed");
+        if (!res.ok) throw new Error(data.detail || "Handover failed");
         appState = data.state;
-        renderTeamsWorkspace();
-        showToast("Shift Handover brief drafted — review & approve before broadcasting!", "sky");
+        renderTeamsPage();
+        showToast("Shift Handover drafted — review & approve to broadcast!", "sky");
       } catch (err) {
         showToast(err.message, "rose");
       } finally {
         isBusy = false;
-        if (btn) { btn.disabled = false; btn.textContent = "✨ Generate AI Shift Handover"; }
+        if (btn) { btn.disabled = false; btn.textContent = "✨ Generate AI Shift Handover Brief"; }
       }
     }
 
@@ -801,16 +965,13 @@
       if (!briefText.trim()) return;
       isBusy = true;
       try {
-        const res = await fetch("/api/team/handover/approve", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ title, brief_text: briefText }),
-        });
+        const res = await fetch("/api/team/handover/approve", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title, brief_text: briefText }) });
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || "Broadcast failed");
         appState = data.state;
-        renderAll();
-        showToast("Shift Handover approved & broadcast to the entire team!", "emerald");
+        renderHeaderBadges();
+        renderTeamsPage();
+        showToast("Shift Handover approved & broadcast to Team Notice Board!", "emerald");
       } catch (err) {
         showToast(err.message, "rose");
       } finally {
@@ -818,14 +979,8 @@
       }
     }
 
-    // =========================================================================
-    // Chat / Mic / Drawer Helpers
-    // =========================================================================
-    function onSelectCustomer(cid) {
-      selectedCustomerId = cid;
-      renderWhatsAppPane();
-    }
-
+    // Chat & Voice helpers
+    function onSelectCustomer(cid) { selectedCustomerId = cid; renderWhatsAppPane(); }
     function fireScenario(key) {
       const sc = SCENARIOS[key];
       if (!sc) return;
@@ -833,7 +988,6 @@
       renderWhatsAppPane();
       sendCustomerMessage(sc.customerId, sc.text, sc.isVoice);
     }
-
     function handleChatSubmit(event) {
       event.preventDefault();
       const input = document.getElementById("chat-input");
@@ -842,44 +996,31 @@
       input.value = "";
       sendCustomerMessage(selectedCustomerId, msg, pendingVoiceFlag);
     }
-
     function setSendingUI(loading) {
       const btn = document.getElementById("btn-send");
       const input = document.getElementById("chat-input");
-      btn.disabled = loading;
-      input.disabled = loading;
-      btn.textContent = loading ? "AI…" : "Send";
+      if (btn) { btn.disabled = loading; btn.textContent = loading ? "AI…" : "Send"; }
+      if (input) input.disabled = loading;
     }
-
     function toggleVoiceLang() {
       voiceLang = voiceLang === "ur-PK" ? "en-US" : "ur-PK";
       document.getElementById("voice-lang-btn").textContent = `Mic: ${voiceLang}`;
     }
-
     function toggleVoiceRecording() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) {
-        showToast("Live mic works in Chrome/Edge. Tap '🎙️ Urdu Voice' chip to simulate a voice note!", "amber");
-        return;
-      }
-      if (isRecording && recognition) {
-        recognition.stop();
-        return;
-      }
+      if (!SR) return showToast("Live mic works in Chrome/Edge — tap '🎙️ Urdu Voice' chip!", "amber");
+      if (isRecording && recognition) { recognition.stop(); return; }
       recognition = new SR();
       recognition.lang = voiceLang;
       recognition.interimResults = true;
-      recognition.continuous = false;
       const micBtn = document.getElementById("btn-mic");
       const micStatus = document.getElementById("mic-status");
       const input = document.getElementById("chat-input");
-
       recognition.onstart = () => {
-        isRecording = true;
-        pendingVoiceFlag = true;
+        isRecording = true; pendingVoiceFlag = true;
         micBtn.classList.add("bg-rose-600", "text-white", "border-rose-600", "mic-live");
         micStatus.textContent = `🎙️ Listening (${voiceLang})… speak now`;
-        micStatus.className = "text-[11px] font-bold text-rose-600";
+        micStatus.className = "text-[11px] font-bold text-rose-600 dark:text-rose-400";
       };
       recognition.onresult = (e) => {
         let t = "";
@@ -890,43 +1031,16 @@
       recognition.onend = () => {
         isRecording = false;
         micBtn.classList.remove("bg-rose-600", "text-white", "border-rose-600", "mic-live");
-        micStatus.textContent = "Type any Roman Urdu / Urdu message or tap 🎤";
-        micStatus.className = "text-[11px] text-slate-500";
-        if (input.value.trim()) {
-          const msg = input.value.trim();
-          input.value = "";
-          sendCustomerMessage(selectedCustomerId, msg, true);
-        }
+        micStatus.textContent = "Type Roman Urdu / اردو or tap 🎤 to speak";
+        micStatus.className = "text-[11px] text-slate-500 dark:text-slate-400";
+        if (input.value.trim()) { const m = input.value.trim(); input.value = ""; sendCustomerMessage(selectedCustomerId, m, true); }
       };
       recognition.start();
     }
-
     function toggleHighRiskButton(actionId) {
       const box = document.getElementById(`verify-${actionId}`);
       const btn = document.getElementById(`approve-btn-${actionId}`);
       if (box && btn) btn.disabled = !box.checked;
-    }
-
-    function setConsoleTab(tab) {
-      activeConsoleTab = tab;
-      renderConsolePane();
-    }
-
-    function openDrawer(tab = "inventory") {
-      activeDrawerTab = tab;
-      document.getElementById("drawer-backdrop").classList.remove("hidden");
-      document.getElementById("side-drawer").classList.remove("translate-x-full");
-      renderDrawer();
-    }
-
-    function closeDrawer() {
-      document.getElementById("drawer-backdrop").classList.add("hidden");
-      document.getElementById("side-drawer").classList.add("translate-x-full");
-    }
-
-    function setDrawerTab(tab) {
-      activeDrawerTab = tab;
-      renderDrawer();
     }
 
     function exportDispatchCSV() {
@@ -934,15 +1048,11 @@
       if (!rows.length) return showToast("No confirmed COD orders to export yet.", "amber");
       const headers = ["DispatchID", "CustomerName", "Phone", "City", "SKU", "Product", "Qty", "UpsellAdded", "ShippingPKR", "TotalCOD_PKR", "RiskFlag"];
       const lines = [headers.join(",")];
-      for (const r of rows) {
-        lines.push([r.dispatch_id, `"${r.customer_name}"`, r.customer_phone, `"${r.city}"`, r.sku, `"${r.product_name}"`, r.quantity, r.upsell_added ? "YES" : "NO", r.shipping_pkr, r.cod_amount_pkr, r.risk_flag].join(","));
-      }
+      for (const r of rows) lines.push([r.dispatch_id, `"${r.customer_name}"`, r.customer_phone, `"${r.city}"`, r.sku, `"${r.product_name}"`, r.quantity, r.upsell_added ? "YES" : "NO", r.shipping_pkr, r.cod_amount_pkr, r.risk_flag].join(","));
       const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url;
-      a.download = "vapsi_cod_dispatch_sheet.csv";
-      a.click();
+      a.href = url; a.download = "vapsi_cod_dispatch_sheet.csv"; a.click();
       URL.revokeObjectURL(url);
       showToast("Exported COD Dispatch CSV!", "emerald");
     }
@@ -957,68 +1067,67 @@
     // =========================================================================
     // Renderers
     // =========================================================================
-    function renderAll() {
+    function renderHeaderBadges() {
       if (!appState) return;
-      renderHeaderAndKPIs();
-      if (activeWorkspace === "commerce") {
-        renderWhatsAppPane();
-        renderConsolePane();
-      } else {
-        renderTeamsWorkspace();
-      }
-      if (!document.getElementById("side-drawer").classList.contains("translate-x-full")) {
-        renderDrawer();
-      }
-    }
-
-    function renderHeaderAndKPIs() {
-      const m = appState.metrics;
       const aws = appState.aws_status || {};
       const pendingCards = (appState.actions || []).filter(a => a.status === "PENDING_APPROVAL").length;
       const pendingApps = (appState.applicants || []).filter(a => a.status === "PENDING_REVIEW").length;
       const pendingLeaves = (appState.staff || []).filter(s => s.status === "LEAVE_PENDING").length;
-      const onShift = (appState.staff || []).filter(s => s.status === "ON_SHIFT" || s.status === "LATE").length;
-      const totalStaff = (appState.staff || []).length;
+      const dispatchCount = (appState.dispatch_orders || []).length;
 
       document.getElementById("nav-badge-commerce").textContent = pendingCards;
       document.getElementById("nav-badge-teams").textContent = pendingApps + pendingLeaves;
+      document.getElementById("nav-badge-ops").textContent = dispatchCount;
       document.getElementById("t4-count-hiring").textContent = pendingApps;
-
-      document.getElementById("kpi-time-saved").textContent = `${Number(m.time_saved_minutes || 0).toFixed(1)}m saved`;
-      document.getElementById("kpi-aov-lift").textContent = `+${fmtPKR(m.aov_lift_pkr)}`;
-      document.getElementById("kpi-orders-count").textContent = `${m.orders_processed || 0} orders`;
-      document.getElementById("kpi-retention").textContent = fmtPKR(m.retention_revenue_pkr);
-      document.getElementById("kpi-rto-saved").textContent = `${fmtPKR(m.rto_fees_saved_pkr)} RTO saved`;
-      document.getElementById("kpi-team-active").textContent = `${onShift}/${totalStaff} On Shift`;
-      document.getElementById("kpi-applicants-pending").textContent = `${pendingApps} pending hire`;
-
-      const dCount = (appState.dispatch_orders || []).length;
-      document.getElementById("dispatch-count-badge").textContent = dCount;
-      document.getElementById("drawer-dispatch-count").textContent = dCount;
-
-      const dayBadge = document.getElementById("day-offset-badge");
-      if (m.simulated_day_offset > 0) {
-        dayBadge.textContent = `+${m.simulated_day_offset}d`;
-        dayBadge.classList.remove("hidden");
-      } else {
-        dayBadge.classList.add("hidden");
-      }
+      document.getElementById("ops-dispatch-count").textContent = dispatchCount;
 
       const dot = document.getElementById("aws-status-dot");
       const txt = document.getElementById("aws-status-text");
+      const homePill = document.getElementById("home-aws-pill");
+      const homeMeta = document.getElementById("home-aws-meta");
+
       if (aws.storage_mode === "dynamodb" && aws.ai_mode === "aws_bedrock") {
         dot.className = "w-2 h-2 rounded-full bg-emerald-500";
         txt.textContent = "AWS Bedrock + DynamoDB Live";
-        txt.className = "text-[10px] font-bold text-emerald-700";
-      } else if (aws.storage_mode === "dynamodb" || aws.ai_mode === "aws_bedrock") {
-        dot.className = "w-2 h-2 rounded-full bg-sky-500";
-        txt.textContent = "AWS Partial Connected";
-        txt.className = "text-[10px] font-bold text-sky-700";
+        txt.className = "text-[10px] font-bold text-emerald-700 dark:text-emerald-400";
+        if (homePill) homePill.textContent = "● Connected Live";
       } else {
         dot.className = "w-2 h-2 rounded-full bg-amber-500";
-        txt.textContent = "Local Resilience Mode";
-        txt.className = "text-[10px] font-bold text-amber-700";
+        txt.textContent = "Resilience Fallback Mode";
+        txt.className = "text-[10px] font-bold text-amber-700 dark:text-amber-400";
+        if (homePill) homePill.textContent = "● Local Resilience Mode";
       }
+      if (homeMeta) {
+        homeMeta.textContent = `Region: ${aws.region || "ap-southeast-2"} · Model: ${aws.model_id || "apac.amazon.nova-lite-v1:0"} · Table: ${aws.table_name || "VapsiEvents"}`;
+      }
+    }
+
+    function renderActivePage() {
+      if (!appState) return;
+      if (currentRoute === "/") {
+        // Home page telemetry already updated by renderHeaderBadges()
+      } else if (currentRoute === "/commerce") {
+        renderCommerceKPIs();
+        renderWhatsAppPane();
+        renderConsolePane();
+      } else if (currentRoute === "/teams") {
+        renderTeamsPage();
+      } else if (currentRoute === "/operations") {
+        renderOperationsPage();
+      }
+    }
+
+    function renderCommerceKPIs() {
+      const m = appState.metrics;
+      document.getElementById("kpi-time-saved").textContent = `${Number(m.time_saved_minutes || 0).toFixed(1)}m`;
+      document.getElementById("kpi-aov-lift").textContent = `+${fmtPKR(m.aov_lift_pkr)}`;
+      document.getElementById("kpi-orders-count").textContent = `${m.orders_processed || 0} orders`;
+      document.getElementById("kpi-retention").textContent = fmtPKR(m.retention_revenue_pkr);
+      document.getElementById("kpi-rto-saved").textContent = `${fmtPKR(m.rto_fees_saved_pkr)} RTO`;
+      document.getElementById("kpi-dispatch-ready").textContent = `${(appState.dispatch_orders || []).length} ready`;
+      const dayBadge = document.getElementById("day-offset-badge");
+      if (m.simulated_day_offset > 0) { dayBadge.textContent = `+${m.simulated_day_offset}d`; dayBadge.classList.remove("hidden"); }
+      else dayBadge.classList.add("hidden");
     }
 
     function renderWhatsAppPane() {
@@ -1036,10 +1145,10 @@
       const riskLevel = active.rto_returns >= cutoff ? "HIGH" : (active.rto_returns >= 1 ? "MEDIUM" : "LOW");
       const badge = document.getElementById("customer-risk-badge");
       if (riskLevel === "HIGH") {
-        badge.textContent = `HIGH RISK (${active.rto_returns} RTO)`;
+        badge.textContent = `HIGH (${active.rto_returns} RTO)`;
         badge.className = "text-[10px] font-extrabold uppercase px-2 py-1 rounded-md bg-rose-500 text-white shrink-0";
       } else if (riskLevel === "MEDIUM") {
-        badge.textContent = `MED RISK (${active.rto_returns} RTO)`;
+        badge.textContent = `MED (${active.rto_returns} RTO)`;
         badge.className = "text-[10px] font-extrabold uppercase px-2 py-1 rounded-md bg-amber-400 text-slate-950 shrink-0";
       } else {
         badge.textContent = "LOW RISK";
@@ -1048,34 +1157,28 @@
 
       const lastSku = appState.catalog.find(s => s.sku === active.last_purchased_sku);
       const lastStr = lastSku ? `Last: ${lastSku.name} (${active.days_since_last_order + appState.metrics.simulated_day_offset}d ago)` : "New Customer";
-      document.getElementById("customer-meta-bar").innerHTML = `
-        <span>${esc(active.phone)}</span><span>·</span>
-        <span>${active.completed_orders} delivered / ${active.rto_returns} RTO</span><span>·</span>
-        <span>${esc(lastStr)}</span>
-      `;
+      document.getElementById("customer-meta-bar").innerHTML = `<span>${esc(active.phone)}</span><span>·</span><span>${active.completed_orders} delivered / ${active.rto_returns} RTO</span><span>·</span><span>${esc(lastStr)}</span>`;
 
       const chatLog = document.getElementById("chat-log");
       const msgs = appState.chats[active.customer_id] || [];
       chatLog.innerHTML = msgs.map(m => {
         if (m.sender === "system") {
-          return `<div class="flex justify-center"><span class="text-[10px] font-semibold bg-white/90 text-slate-600 px-3 py-1 rounded-full shadow-2xs border border-slate-200/80">${esc(m.text)}</span></div>`;
+          return `<div class="flex justify-center"><span class="text-[10px] font-semibold bg-white/90 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 px-3 py-1 rounded-full shadow-2xs border border-slate-200/80 dark:border-slate-700">${esc(m.text)}</span></div>`;
         }
         const isMerchant = m.sender === "merchant";
-        const voicePill = m.is_voice
-          ? `<div class="text-[10px] font-bold text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full w-fit mb-1">🎙️ Voice Note Transcript</div>`
-          : "";
+        const voicePill = m.is_voice ? `<div class="text-[10px] font-bold text-purple-700 dark:text-purple-300 bg-purple-100 dark:bg-purple-500/20 px-2 py-0.5 rounded-full w-fit mb-1">🎙️ Voice Note Transcript</div>` : "";
         return `
           <div class="flex ${isMerchant ? "justify-end" : "justify-start"}">
             <div class="max-w-[85%] rounded-2xl px-3.5 py-2 shadow-xs border ${
               isMerchant
-                ? "bg-[#D9FDD3] text-slate-900 border-emerald-200/80 rounded-tr-xs"
-                : "bg-white text-slate-900 border-slate-200/80 rounded-tl-xs"
+                ? "bg-[#D9FDD3] dark:bg-[#005c4b] text-slate-900 dark:text-emerald-50 border-emerald-200/80 dark:border-emerald-700/40 rounded-tr-xs"
+                : "bg-white dark:bg-[#202c33] text-slate-900 dark:text-slate-100 border-slate-200/80 dark:border-slate-700/60 rounded-tl-xs"
             }">
               ${voicePill}
               <p dir="auto" class="text-xs leading-relaxed whitespace-pre-wrap">${esc(m.text)}</p>
-              <div class="mt-1 flex items-center justify-end gap-1 text-[9px] text-slate-500">
+              <div class="mt-1 flex items-center justify-end gap-1 text-[9px] text-slate-500 dark:text-slate-300/70">
                 <span>${fmtTime(m.timestamp)}</span>
-                ${isMerchant ? `<span class="text-sky-600 font-bold">✓✓ Approved</span>` : ""}
+                ${isMerchant ? `<span class="text-sky-600 dark:text-sky-300 font-bold">✓✓ Approved</span>` : ""}
               </div>
             </div>
           </div>
@@ -1097,34 +1200,34 @@
       ["pending", "resolved", "audit"].forEach(t => {
         const el = document.getElementById(`tab-${t}`);
         el.className = t === activeConsoleTab
-          ? "px-3 py-1 rounded-md bg-white text-slate-900 shadow-2xs transition"
-          : "px-3 py-1 rounded-md text-slate-500 hover:text-slate-800 transition";
+          ? "px-3 py-1 rounded-md bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-2xs transition"
+          : "px-3 py-1 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition";
       });
 
       const body = document.getElementById("console-body");
 
       if (activeConsoleTab === "audit") {
         if (!audits.length) {
-          body.innerHTML = `<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center text-xs text-slate-500">No human decisions logged yet. Every order approval, COD hold, hiring decision, and shift handover is recorded here.</div>`;
+          body.innerHTML = `<div class="bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-10 text-center text-xs text-slate-500 dark:text-slate-400">No human decisions logged yet.</div>`;
           return;
         }
         body.innerHTML = audits.map(e => {
           const pill = e.decision.includes("HELD") || e.decision.includes("REJECTED")
-            ? "bg-rose-50 text-rose-700 border-rose-200"
+            ? "bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-500/30"
             : e.decision.includes("HANDOVER") || e.decision.includes("ATTENDANCE") || e.decision.includes("UPDATED")
-            ? "bg-sky-50 text-sky-700 border-sky-200"
-            : "bg-emerald-50 text-emerald-700 border-emerald-200";
+            ? "bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-500/30"
+            : "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30";
           return `
-            <div class="bg-white border border-slate-200 rounded-xl px-4 py-3 flex items-start justify-between gap-3 shadow-2xs">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 flex items-start justify-between gap-3">
               <div>
                 <div class="flex items-center gap-2 mb-1 flex-wrap">
                   <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md border ${pill}">${esc(e.decision)}</span>
                   <span class="text-[11px] font-mono text-slate-400">${esc(e.action_id)}</span>
-                  ${e.edited_by_human ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-purple-50 text-purple-700 border border-purple-200">Edited by Human</span>` : ""}
+                  ${e.edited_by_human ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-purple-50 dark:bg-purple-500/15 text-purple-700 dark:text-purple-300">Edited by Owner</span>` : ""}
                 </div>
-                <p class="text-xs text-slate-700 font-medium">${esc(e.summary)}</p>
+                <p class="text-xs text-slate-700 dark:text-slate-200 font-medium">${esc(e.summary)}</p>
               </div>
-              <span class="text-[10px] text-slate-400 font-medium shrink-0">${fmtTime(e.timestamp)}</span>
+              <span class="text-[10px] text-slate-400 shrink-0">${fmtTime(e.timestamp)}</span>
             </div>
           `;
         }).join("");
@@ -1134,18 +1237,10 @@
       const list = activeConsoleTab === "pending" ? pending : resolved;
       if (!list.length) {
         body.innerHTML = `
-          <div class="bg-white border border-dashed border-slate-300 rounded-2xl p-12 text-center">
-            <div class="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 text-xl flex items-center justify-center mx-auto mb-3">
-              ${activeConsoleTab === "pending" ? "✓" : "📋"}
-            </div>
-            <h3 class="text-sm font-extrabold text-slate-900 mb-1">
-              ${activeConsoleTab === "pending" ? "Approval Queue is Clear" : "No Resolved Cards Yet"}
-            </h3>
-            <p class="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
-              ${activeConsoleTab === "pending"
-                ? "Pick a quick scenario on the left WhatsApp simulator, type any messy Roman Urdu/Urdu message, speak with 🎤, or click ⏩ +30d to trigger live Amazon Bedrock Action Cards."
-                : "Approved and held Action Cards appear here with full delivery timestamps."}
-            </p>
+          <div class="bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-12 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xl flex items-center justify-center mx-auto mb-3">${activeConsoleTab === "pending" ? "✓" : "📋"}</div>
+            <h3 class="text-sm font-extrabold text-slate-900 dark:text-white mb-1">${activeConsoleTab === "pending" ? "Approval Queue is Clear" : "No Resolved Cards Yet"}</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">Pick a quick scenario on the left WhatsApp simulator, type any messy Roman Urdu/Urdu message, speak with 🎤, or click Simulate +30 Days.</p>
           </div>
         `;
         return;
@@ -1164,124 +1259,105 @@
       const blockedByRole = operatorRole === "staff" && isHighRisk;
 
       let accent = "border-l-emerald-500";
-      let tagStyle = "bg-emerald-50 text-emerald-800 border-emerald-200";
+      let tagStyle = "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30";
       let tagLabel = `${a.intent || "ORDER"}`;
       if (isHighRisk) {
         accent = "border-l-rose-500";
-        tagStyle = "bg-rose-50 text-rose-700 border-rose-200";
-        tagLabel = "HIGH COD RISK · VERIFY BEFORE DISPATCH";
+        tagStyle = "bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-500/30";
+        tagLabel = "HIGH COD RISK · VERIFY FIRST";
       } else if (isSupplier) {
         accent = "border-l-amber-500";
-        tagStyle = "bg-amber-50 text-amber-800 border-amber-200";
-        tagLabel = "LOW STOCK · SUPPLIER RESTOCK PO";
+        tagStyle = "bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-500/30";
+        tagLabel = "LOW STOCK · SUPPLIER PO";
       } else if (isRetention) {
         accent = "border-l-sky-500";
-        tagStyle = "bg-sky-50 text-sky-800 border-sky-200";
+        tagStyle = "bg-sky-50 dark:bg-sky-500/15 text-sky-800 dark:text-sky-300 border-sky-200 dark:border-sky-500/30";
         tagLabel = `RETENTION DUE · +${fmtPKR(a.base_value_pkr)}`;
       } else if (isComplaint) {
         accent = "border-l-amber-500";
-        tagStyle = "bg-amber-50 text-amber-800 border-amber-200";
-        tagLabel = "SUPPORT · PARCEL COMPLAINT";
+        tagStyle = "bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-500/30";
+        tagLabel = "SUPPORT · COMPLAINT";
       } else if (a.upsell_applied && a.upsell_lift_pkr > 0) {
         tagLabel = `${a.intent} · +${fmtPKR(a.upsell_lift_pkr)} UPSELL`;
       }
 
       const aiTag = card.ai_source === "aws_bedrock"
-        ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-orange-50 text-orange-700 border border-orange-200">AWS Bedrock · ${Math.round((a.confidence_score || 0.92) * 100)}%</span>`
-        : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">Local AI · ${Math.round((a.confidence_score || 0.92) * 100)}%</span>`;
+        ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-orange-50 dark:bg-orange-500/15 text-orange-700 dark:text-orange-300 border border-orange-200 dark:border-orange-500/30">AWS Bedrock · ${Math.round((a.confidence_score || 0.92) * 100)}%</span>`
+        : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">Local AI</span>`;
 
       const productChip = skuObj ? `${a.quantity}× ${skuObj.name}` : (isComplaint ? "Delivery Tracking" : "General Inquiry");
-      const stockChip = skuObj ? `${skuObj.stock} in stock` : "No stock change";
-      const stockTone = skuObj && skuObj.stock <= appState.guardrails.low_stock_threshold ? "text-amber-700" : "text-emerald-700";
-      const riskTone = isHighRisk ? "text-rose-700" : (a.cod_risk_flag === "MEDIUM" ? "text-amber-700" : "text-emerald-700");
+      const stockChip = skuObj ? `${skuObj.stock} in stock` : "No stock impact";
+      const stockTone = skuObj && skuObj.stock <= appState.guardrails.low_stock_threshold ? "text-amber-700 dark:text-amber-400" : "text-emerald-700 dark:text-emerald-400";
+      const riskTone = isHighRisk ? "text-rose-700 dark:text-rose-400" : (a.cod_risk_flag === "MEDIUM" ? "text-amber-700 dark:text-amber-400" : "text-emerald-700 dark:text-emerald-400");
 
       let footer = "";
       if (isPending) {
         let gateHtml = "";
         if (blockedByRole) {
           gateHtml = `
-            <div class="mb-3 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-900 flex items-center justify-between gap-2">
-              <span>🔒 Track 4 Delegation Rule: Staff (Hamza) cannot approve High-Risk COD orders.</span>
+            <div class="mb-3 p-2.5 rounded-xl bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 text-xs font-semibold text-amber-900 dark:text-amber-200 flex items-center justify-between gap-2">
+              <span>🔒 Track 4 Delegation: Staff (Hamza) cannot approve High-Risk COD orders.</span>
               <button onclick="document.getElementById('operator-role-select').value='owner'; setOperatorRole('owner')" class="px-2.5 py-1 rounded-lg bg-amber-600 text-white text-[11px] font-bold shrink-0">Switch to Owner</button>
             </div>
           `;
         } else if (isHighRisk) {
           gateHtml = `
-            <label class="flex items-center gap-2.5 mb-3 p-2.5 rounded-xl bg-rose-50 border border-rose-200 cursor-pointer">
+            <label class="flex items-center gap-2.5 mb-3 p-2.5 rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 cursor-pointer">
               <input id="verify-${esc(card.action_id)}" type="checkbox" onchange="toggleHighRiskButton('${esc(card.action_id)}')" class="w-4 h-4 accent-rose-600 rounded" />
-              <span class="text-xs font-semibold text-rose-900">Rule 3 Safety Gate: I have phone-verified ${esc(card.customer_name)} or confirmed JazzCash/EasyPaisa advance.</span>
+              <span class="text-xs font-semibold text-rose-900 dark:text-rose-200">Rule 3 Safety Gate: I phone-verified ${esc(card.customer_name)} or confirmed JazzCash/EasyPaisa advance.</span>
             </label>
           `;
         }
-
         const btnLabel = isSupplier ? `Approve Supplier PO (+${a.quantity} Units)` : (isHighRisk ? "Verify & Send Confirmation" : "Approve & Send");
         footer = `
-          <div class="pt-3 border-t border-slate-100">
+          <div class="pt-3 border-t border-slate-100 dark:border-slate-800">
             ${gateHtml}
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
-                <button
-                  id="approve-btn-${esc(card.action_id)}"
-                  onclick="approveCard('${esc(card.action_id)}')"
-                  ${isHighRisk || blockedByRole ? "disabled" : ""}
-                  class="px-4 py-2 rounded-xl font-bold text-xs transition ${
-                    isHighRisk
-                      ? "bg-rose-600 hover:bg-rose-700 disabled:bg-slate-200 disabled:text-slate-400 text-white"
-                      : "bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs"
-                  }"
-                >
-                  ✓ ${btnLabel}
-                </button>
-                <button onclick="rejectCard('${esc(card.action_id)}')" class="px-3.5 py-2 rounded-xl bg-white hover:bg-rose-50 border border-slate-300 hover:border-rose-300 text-slate-700 hover:text-rose-700 font-bold text-xs transition">
-                  Hold / Reject
-                </button>
+                <button id="approve-btn-${esc(card.action_id)}" onclick="approveCard('${esc(card.action_id)}')" ${isHighRisk || blockedByRole ? "disabled" : ""} class="px-4 py-2 rounded-xl font-bold text-xs transition ${isHighRisk ? "bg-rose-600 hover:bg-rose-700 disabled:bg-slate-200 dark:disabled:bg-slate-800 disabled:text-slate-400 text-white" : "bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs"}">✓ ${btnLabel}</button>
+                <button onclick="rejectCard('${esc(card.action_id)}')" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/60 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:text-rose-700 dark:hover:text-rose-300 font-bold text-xs transition">Hold / Reject</button>
               </div>
               <span class="text-[10px] font-medium text-slate-400">🛡️ Human-in-the-Loop enforced</span>
             </div>
           </div>
         `;
       } else {
-        footer = `
-          <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold ${card.status === "APPROVED" ? "text-emerald-700" : "text-amber-700"}">
-            <span>${card.status === "APPROVED" ? "✓ Approved & executed by owner" : "⏸ Held — no message sent, inventory untouched"}</span>
-            <span class="text-slate-400 font-normal">${fmtTime(card.approved_at || card.held_at)}</span>
-          </div>
-        `;
+        footer = `<div class="pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] font-semibold ${card.status === "APPROVED" ? "text-emerald-700 dark:text-emerald-400" : "text-amber-700 dark:text-amber-400"}"><span>${card.status === "APPROVED" ? "✓ Approved & executed" : "⏸ Held — zero message sent"}</span><span class="text-slate-400 font-normal">${fmtTime(card.approved_at || card.held_at)}</span></div>`;
       }
 
       return `
-        <article class="bg-white border border-slate-200 border-l-4 ${accent} rounded-2xl p-4 shadow-xs space-y-3">
+        <article class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-l-4 ${accent} rounded-2xl p-4 shadow-xs space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2 flex-wrap">
               <span class="text-[10px] font-extrabold uppercase tracking-wide px-2.5 py-0.5 rounded-full border ${tagStyle}">${tagLabel}</span>
-              <span class="text-xs font-extrabold text-slate-900">${esc(card.customer_name)}</span>
+              <span class="text-xs font-extrabold text-slate-900 dark:text-white">${esc(card.customer_name)}</span>
               <span class="text-[11px] text-slate-400">${fmtTime(card.created_at)}</span>
             </div>
             <div class="flex items-center gap-1.5">
-              ${card.is_voice ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 border border-purple-200">🎙️ Voice</span>` : ""}
+              ${card.is_voice ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-500/30">🎙️ Voice</span>` : ""}
               ${aiTag}
             </div>
           </div>
 
-          <div class="bg-slate-50 border border-slate-200/70 rounded-xl px-3.5 py-2.5">
-            <div class="text-xs font-bold text-slate-800">${esc(a.owner_summary)}</div>
-            <div dir="auto" class="text-[11px] text-slate-500 mt-1">Customer: "${esc(card.customer_message)}"</div>
+          <div class="bg-slate-50 dark:bg-slate-950/70 border border-slate-200/70 dark:border-slate-800 rounded-xl px-3.5 py-2.5">
+            <div class="text-xs font-bold text-slate-800 dark:text-slate-100">${esc(a.owner_summary)}</div>
+            <div dir="auto" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Customer: "${esc(card.customer_message)}"</div>
           </div>
 
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-            <div class="bg-slate-50 rounded-xl px-3 py-2 border border-slate-200/60">
-              <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400">Item & Qty</div>
-              <div class="font-bold text-slate-800 truncate" title="${esc(productChip)}">${esc(productChip)}</div>
+            <div class="bg-slate-50 dark:bg-slate-950/70 rounded-xl px-3 py-2 border border-slate-200/60 dark:border-slate-800">
+              <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400">Item &amp; Qty</div>
+              <div class="font-bold text-slate-800 dark:text-slate-100 truncate" title="${esc(productChip)}">${esc(productChip)}</div>
             </div>
-            <div class="bg-slate-50 rounded-xl px-3 py-2 border border-slate-200/60">
+            <div class="bg-slate-50 dark:bg-slate-950/70 rounded-xl px-3 py-2 border border-slate-200/60 dark:border-slate-800">
               <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400">City</div>
-              <div class="font-bold text-slate-800 truncate">${esc(a.detected_city || "—")}</div>
+              <div class="font-bold text-slate-800 dark:text-slate-100 truncate">${esc(a.detected_city || "—")}</div>
             </div>
-            <div class="bg-slate-50 rounded-xl px-3 py-2 border border-slate-200/60">
+            <div class="bg-slate-50 dark:bg-slate-950/70 rounded-xl px-3 py-2 border border-slate-200/60 dark:border-slate-800">
               <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400">Live Stock</div>
               <div class="font-bold ${stockTone}">${esc(stockChip)}</div>
             </div>
-            <div class="bg-slate-50 rounded-xl px-3 py-2 border border-slate-200/60">
+            <div class="bg-slate-50 dark:bg-slate-950/70 rounded-xl px-3 py-2 border border-slate-200/60 dark:border-slate-800">
               <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400">COD Risk</div>
               <div class="font-bold ${riskTone}" title="${esc(a.cod_risk_reason)}">${esc(a.cod_risk_flag || "LOW")} RISK</div>
             </div>
@@ -1289,141 +1365,109 @@
 
           <div>
             <div class="flex items-center justify-between mb-1">
-              <label for="draft-${esc(card.action_id)}" class="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                ${isPending ? "Editable WhatsApp Draft (Roman Urdu / اردو)" : "Final Sent Message"}
-              </label>
-              ${a.base_value_pkr > 0 ? `<span class="text-[11px] font-bold text-emerald-700 tabular-nums">Order: ${fmtPKR(a.base_value_pkr)}${a.upsell_lift_pkr > 0 ? ` + Upsell ${fmtPKR(a.upsell_lift_pkr)}` : ""}</span>` : ""}
+              <label for="draft-${esc(card.action_id)}" class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">${isPending ? "Editable WhatsApp Draft (Roman Urdu / اردو)" : "Final Sent Message"}</label>
+              ${a.base_value_pkr > 0 ? `<span class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">Order: ${fmtPKR(a.base_value_pkr)}${a.upsell_lift_pkr > 0 ? ` + Upsell ${fmtPKR(a.upsell_lift_pkr)}` : ""}</span>` : ""}
             </div>
-            <textarea
-              id="draft-${esc(card.action_id)}"
-              rows="3"
-              dir="auto"
-              ${!isPending ? "readonly" : ""}
-              class="w-full bg-slate-50 focus:bg-white border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 rounded-xl px-3 py-2 text-xs text-slate-900 leading-relaxed focus:outline-none"
-            >${esc(card.final_reply_sent || a.draft_reply_roman_urdu || "")}</textarea>
+            <textarea id="draft-${esc(card.action_id)}" rows="3" dir="auto" ${!isPending ? "readonly" : ""} class="w-full bg-slate-50 dark:bg-slate-950 focus:bg-white dark:focus:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-slate-100 leading-relaxed focus:outline-none">${esc(card.final_reply_sent || a.draft_reply_roman_urdu || "")}</textarea>
           </div>
-
           ${footer}
         </article>
       `;
     }
 
     // =========================================================================
-    // Track 4 (People & Teams) Renderer
+    // Page 3: People & Teams Renderer (Track 04)
     // =========================================================================
-    function renderTeamsWorkspace() {
+    function renderTeamsPage() {
       ["hiring", "shifts", "training", "handover"].forEach(t => {
         const el = document.getElementById(`t4-tab-${t}`);
         el.className = t === activeTeamTab
-          ? "px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white transition shadow-2xs"
-          : "px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 transition";
+          ? "px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-xs transition"
+          : "px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition";
       });
 
       const body = document.getElementById("teams-body");
 
-      // TAB 1: HIRING & SCREENING (RULE 3 SHOWCASE)
       if (activeTeamTab === "hiring") {
         const applicants = appState.applicants || [];
         body.innerHTML = `
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <!-- Left: Incoming WhatsApp Job Applicant Simulator -->
-            <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4 h-fit">
+            <div class="lg:col-span-5 bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4 h-fit">
               <div>
-                <h3 class="text-sm font-extrabold text-slate-900">WhatsApp Hiring Intake</h3>
-                <p class="text-xs text-slate-500 mt-0.5">Simulate an applicant messaging in Roman Urdu — Amazon Bedrock scores fit & drafts a reply, never auto-rejecting (Rule 3).</p>
+                <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">WhatsApp Hiring Intake</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Simulate an applicant applying in Roman Urdu — Amazon Bedrock scores fit &amp; drafts a reply without auto-rejecting (Rule 3).</p>
               </div>
               <div class="flex gap-2">
-                <button type="button" onclick="fillApplicantPreset('strong')" class="flex-1 py-1.5 px-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-[11px] font-bold transition">
-                  Fill Strong Candidate
-                </button>
-                <button type="button" onclick="fillApplicantPreset('weak')" class="flex-1 py-1.5 px-2.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-800 text-[11px] font-bold transition">
-                  Fill Low-Fit Candidate
-                </button>
+                <button type="button" onclick="fillApplicantPreset('strong')" class="flex-1 py-1.5 px-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 border border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-[11px] font-bold transition">Strong Candidate</button>
+                <button type="button" onclick="fillApplicantPreset('weak')" class="flex-1 py-1.5 px-2.5 rounded-lg bg-rose-50 dark:bg-rose-500/15 hover:bg-rose-100 dark:hover:bg-rose-500/25 border border-rose-200 dark:border-rose-500/30 text-rose-800 dark:text-rose-300 text-[11px] font-bold transition">Low-Fit Candidate</button>
               </div>
               <form onsubmit="submitApplicant(event)" class="space-y-3">
                 <div>
-                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Applicant Name [SYNTHETIC]</label>
-                  <input id="app-name" required placeholder="e.g. Nimra Iqbal" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs focus:bg-white focus:outline-none focus:border-emerald-500" />
+                  <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">Applicant Name [SYNTHETIC]</label>
+                  <input id="app-name" required placeholder="e.g. Nimra Iqbal" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500" />
                 </div>
                 <div class="grid grid-cols-2 gap-2.5">
                   <div>
-                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Role Applied For</label>
-                    <select id="app-role" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs focus:bg-white focus:outline-none focus:border-emerald-500">
+                    <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">Role Applied For</label>
+                    <select id="app-role" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white">
                       <option>WhatsApp Sales Operator</option>
-                      <option>Warehouse Packer & Stock Lead</option>
-                      <option>Delivery & Courier Coordinator</option>
+                      <option>Warehouse Packer &amp; Stock Lead</option>
+                      <option>Delivery &amp; Courier Coordinator</option>
                     </select>
                   </div>
                   <div>
-                    <label class="block text-[11px] font-bold text-slate-600 mb-1">City</label>
-                    <input id="app-city" value="Islamabad" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs focus:bg-white focus:outline-none focus:border-emerald-500" />
+                    <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">City</label>
+                    <input id="app-city" value="Islamabad" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white" />
                   </div>
                 </div>
                 <div>
-                  <label class="block text-[11px] font-bold text-slate-600 mb-1">WhatsApp Message (Roman Urdu / Urdu / English)</label>
-                  <textarea id="app-msg" required rows="4" dir="auto" placeholder="e.g. Assalam-o-Alaikum sir, maine 2 saal WhatsApp orders aur TCS booking ki hai, salary 32k..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs focus:bg-white focus:outline-none focus:border-emerald-500"></textarea>
+                  <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">WhatsApp Application Message</label>
+                  <textarea id="app-msg" required rows="4" dir="auto" placeholder="e.g. Assalam-o-Alaikum sir, maine 2 saal WhatsApp orders aur TCS booking ki hai..." class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"></textarea>
                 </div>
-                <button id="btn-screen-app" type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition">
-                  Screen Applicant with AI
-                </button>
+                <button id="btn-screen-app" type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition">Screen Applicant with AI</button>
               </form>
             </div>
 
-            <!-- Right: AI-Screened Applicant Queue (Rule 3 Human Gate) -->
             <div class="lg:col-span-7 space-y-4">
               ${applicants.map(ap => {
                 const pending = ap.status === "PENDING_REVIEW";
-                const scoreColor = ap.fit_score >= 75 ? "bg-emerald-50 text-emerald-700 border-emerald-200" : (ap.fit_score >= 55 ? "bg-amber-50 text-amber-800 border-amber-200" : "bg-rose-50 text-rose-700 border-rose-200");
+                const scoreColor = ap.fit_score >= 75 ? "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30" : (ap.fit_score >= 55 ? "bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-500/30" : "bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-500/30");
                 const barColor = ap.fit_score >= 75 ? "bg-emerald-500" : (ap.fit_score >= 55 ? "bg-amber-500" : "bg-rose-500");
                 return `
-                  <article class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
+                  <article class="bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-3">
                     <div class="flex flex-wrap items-start justify-between gap-2">
                       <div>
                         <div class="flex items-center gap-2 flex-wrap">
-                          <h4 class="text-sm font-extrabold text-slate-900">${esc(ap.name)}</h4>
+                          <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">${esc(ap.name)}</h4>
                           <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${scoreColor}">AI Fit: ${ap.fit_score}% · ${esc(ap.recommendation.replace("_", " "))}</span>
-                          ${!pending ? `<span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full ${ap.status === "SHORTLISTED" ? "bg-emerald-600 text-white" : "bg-slate-200 text-slate-700"}">${esc(ap.status)}</span>` : ""}
+                          ${!pending ? `<span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full ${ap.status === "SHORTLISTED" ? "bg-emerald-600 text-white" : "bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200"}">${esc(ap.status)}</span>` : ""}
                         </div>
-                        <p class="text-xs text-slate-500 mt-0.5">${esc(ap.role)} · ${esc(ap.city)} · Expected: <strong class="text-slate-800">${fmtPKR(ap.expected_salary_pkr)}/mo</strong></p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${esc(ap.role)} · ${esc(ap.city)} · Expected: <strong class="text-slate-800 dark:text-slate-100">${fmtPKR(ap.expected_salary_pkr)}/mo</strong></p>
                       </div>
-                      <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-500">${esc(ap.synthetic_tag || "[SYNTHETIC]")}</span>
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">[SYNTHETIC]</span>
                     </div>
-
-                    <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                      <div class="h-full ${barColor} rounded-full" style="width:${ap.fit_score}%"></div>
+                    <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden"><div class="h-full ${barColor} rounded-full" style="width:${ap.fit_score}%"></div></div>
+                    <div class="bg-slate-50 dark:bg-slate-950/70 rounded-xl p-3 border border-slate-200/70 dark:border-slate-800 space-y-1">
+                      <div class="text-xs font-bold text-slate-800 dark:text-slate-100">${esc(ap.ai_summary)}</div>
+                      <div class="text-[11px] text-slate-500 dark:text-slate-400">Experience: ${esc(ap.extracted_experience)}</div>
+                      <div dir="auto" class="text-[11px] text-slate-500 dark:text-slate-400 italic pt-1 border-t border-slate-200/70 dark:border-slate-800">"${esc(ap.message)}"</div>
                     </div>
-
-                    <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70 space-y-1">
-                      <div class="text-xs font-bold text-slate-800">${esc(ap.ai_summary)}</div>
-                      <div class="text-[11px] text-slate-500">Experience: ${esc(ap.extracted_experience)}</div>
-                      <div dir="auto" class="text-[11px] text-slate-500 italic pt-1 border-t border-slate-200/70">"${esc(ap.message)}"</div>
-                    </div>
-
                     <div>
-                      <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Editable Roman Urdu WhatsApp Reply</label>
-                      <textarea id="app-reply-${esc(ap.applicant_id)}" rows="2" dir="auto" ${!pending ? "readonly" : ""} class="w-full bg-slate-50 focus:bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-emerald-500">${esc(ap.final_reply_sent || ap.draft_reply_roman_urdu)}</textarea>
+                      <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Editable Roman Urdu WhatsApp Reply</label>
+                      <textarea id="app-reply-${esc(ap.applicant_id)}" rows="2" dir="auto" ${!pending ? "readonly" : ""} class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-slate-100">${esc(ap.final_reply_sent || ap.draft_reply_roman_urdu)}</textarea>
                     </div>
-
                     ${pending ? `
-                      <div class="pt-3 border-t border-slate-100 space-y-2.5">
-                        <label class="flex items-center gap-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200 cursor-pointer">
+                      <div class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+                        <label class="flex items-center gap-2 p-2.5 rounded-xl bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 cursor-pointer">
                           <input id="reject-confirm-${esc(ap.applicant_id)}" type="checkbox" onchange="toggleRejectGate('${esc(ap.applicant_id)}')" class="w-4 h-4 accent-rose-600" />
-                          <span class="text-[11px] font-semibold text-amber-900">Rule 3 Hiring Safety Gate: I personally reviewed this applicant and approve sending a rejection message.</span>
+                          <span class="text-[11px] font-semibold text-amber-900 dark:text-amber-200">Rule 3 Hiring Safety Gate: I personally reviewed this applicant and approve sending a rejection message.</span>
                         </label>
                         <div class="flex flex-wrap items-center gap-2">
-                          <button onclick="decideApplicant('${esc(ap.applicant_id)}', 'SHORTLISTED')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition">
-                            ✓ Shortlist & Send Interview Invite
-                          </button>
-                          <button id="reject-btn-${esc(ap.applicant_id)}" disabled onclick="decideApplicant('${esc(ap.applicant_id)}', 'REJECTED')" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:bg-slate-200 disabled:text-slate-400 text-white font-bold text-xs transition">
-                            ✕ Reject Applicant (Rule 3 Checked)
-                          </button>
+                          <button onclick="decideApplicant('${esc(ap.applicant_id)}', 'SHORTLISTED')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition">✓ Shortlist &amp; Invite</button>
+                          <button id="reject-btn-${esc(ap.applicant_id)}" disabled onclick="decideApplicant('${esc(ap.applicant_id)}', 'REJECTED')" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:bg-slate-200 dark:disabled:bg-slate-800 disabled:text-slate-400 text-white font-bold text-xs transition">✕ Reject Applicant (Rule 3)</button>
                         </div>
                       </div>
-                    ` : `
-                      <div class="pt-2 border-t border-slate-100 text-[11px] font-semibold text-slate-500">
-                        Decision recorded in Human Audit Log · ${fmtTime(ap.decided_at)}
-                      </div>
-                    `}
+                    ` : `<div class="pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] font-semibold text-slate-500 dark:text-slate-400">Logged in Human Audit Trail · ${fmtTime(ap.decided_at)}</div>`}
                   </article>
                 `;
               }).join("")}
@@ -1433,46 +1477,42 @@
         return;
       }
 
-      // TAB 2: SHIFTS & ATTENDANCE
       if (activeTeamTab === "shifts") {
         const staff = appState.staff || [];
         body.innerHTML = `
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-            <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div class="bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 class="text-sm font-extrabold text-slate-900">Live Shifts, Attendance & Leave Requests</h3>
-                <p class="text-xs text-slate-500">Replaces paper registers & messy attendance WhatsApp groups — synced live to Amazon DynamoDB.</p>
+                <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Live Shifts, Attendance &amp; Leave Approvals</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Replaces paper registers — updates persisted directly in Amazon DynamoDB.</p>
               </div>
-              <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">4 Synthetic Staff Members</span>
+              <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">4 Synthetic Staff</span>
             </div>
-            <div class="divide-y divide-slate-200">
+            <div class="divide-y divide-slate-200 dark:divide-slate-800">
               ${staff.map(m => {
                 const statusMap = {
-                  ON_SHIFT: "bg-emerald-50 text-emerald-700 border-emerald-200",
-                  LATE: "bg-amber-50 text-amber-800 border-amber-200",
-                  LEAVE_PENDING: "bg-rose-50 text-rose-700 border-rose-200",
-                  ON_LEAVE: "bg-sky-50 text-sky-700 border-sky-200",
-                  OFF_SHIFT: "bg-slate-100 text-slate-600 border-slate-200",
+                  ON_SHIFT: "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30",
+                  LATE: "bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-500/30",
+                  LEAVE_PENDING: "bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-500/30",
+                  ON_LEAVE: "bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-500/30",
+                  OFF_SHIFT: "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700",
                 };
-                const sStyle = statusMap[m.status] || statusMap.OFF_SHIFT;
                 return `
-                  <div class="p-4 lg:px-5 flex flex-wrap items-center justify-between gap-4 hover:bg-slate-50/70 transition">
+                  <div class="p-4 lg:px-5 flex flex-wrap items-center justify-between gap-4 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
                     <div class="space-y-0.5 min-w-[220px]">
                       <div class="flex items-center gap-2">
-                        <span class="text-sm font-extrabold text-slate-900">${esc(m.name)}</span>
-                        <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full border ${sStyle}">${esc(m.status.replace("_", " "))}</span>
+                        <span class="text-sm font-extrabold text-slate-900 dark:text-white">${esc(m.name)}</span>
+                        <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full border ${statusMap[m.status] || statusMap.OFF_SHIFT}">${esc(m.status.replace("_", " "))}</span>
                       </div>
-                      <div class="text-xs text-slate-600 font-medium">${esc(m.role)} · ${esc(m.shift)}</div>
-                      <div class="text-[11px] text-slate-400">${esc(m.phone)} · Check-in: <strong class="text-slate-600">${esc(m.check_in_time || "—")}</strong> · Monthly: ${m.monthly_shifts_completed} shifts (${m.late_days} late)</div>
-                      ${m.leave_note ? `<div class="text-[11px] font-semibold text-rose-700 mt-1">📩 ${esc(m.leave_note)}</div>` : ""}
+                      <div class="text-xs text-slate-600 dark:text-slate-300 font-medium">${esc(m.role)} · ${esc(m.shift)}</div>
+                      <div class="text-[11px] text-slate-400">${esc(m.phone)} · Check-in: <strong class="text-slate-600 dark:text-slate-200">${esc(m.check_in_time || "—")}</strong> · Monthly: ${m.monthly_shifts_completed} shifts (${m.late_days} late)</div>
+                      ${m.leave_note ? `<div class="text-[11px] font-semibold text-rose-600 dark:text-rose-400 mt-1">📩 ${esc(m.leave_note)}</div>` : ""}
                     </div>
                     <div class="flex items-center gap-2 flex-wrap">
-                      ${m.status === "LEAVE_PENDING" ? `
-                        <button onclick="updateAttendance('${esc(m.staff_id)}', 'ON_LEAVE')" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold">✓ Approve Leave</button>
-                      ` : ""}
-                      <button onclick="updateAttendance('${esc(m.staff_id)}', 'ON_SHIFT')" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold">Check In</button>
-                      <button onclick="updateAttendance('${esc(m.staff_id)}', 'LATE')" class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-bold">Mark Late</button>
-                      <button onclick="updateAttendance('${esc(m.staff_id)}', 'OFF_SHIFT')" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-bold">End Shift</button>
+                      ${m.status === "LEAVE_PENDING" ? `<button onclick="updateAttendance('${esc(m.staff_id)}', 'ON_LEAVE')" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold">✓ Approve Leave</button>` : ""}
+                      <button onclick="updateAttendance('${esc(m.staff_id)}', 'ON_SHIFT')" class="px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 hover:bg-emerald-100 border border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs font-bold">Check In</button>
+                      <button onclick="updateAttendance('${esc(m.staff_id)}', 'LATE')" class="px-3 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-500/15 hover:bg-amber-100 border border-amber-200 dark:border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs font-bold">Mark Late</button>
+                      <button onclick="updateAttendance('${esc(m.staff_id)}', 'OFF_SHIFT')" class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold">End Shift</button>
                     </div>
                   </div>
                 `;
@@ -1483,41 +1523,31 @@
         return;
       }
 
-      // TAB 3: ONBOARDING & ROMAN URDU SOP TRAINING COACH
       if (activeTeamTab === "training") {
         const staff = appState.staff || [];
         const mods = appState.onboarding_modules || [];
         const coachLog = appState.coach_history || [];
         body.innerHTML = `
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <!-- Left: Staff Onboarding Checklists -->
             <div class="lg:col-span-6 space-y-3">
-              <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-                <h3 class="text-sm font-extrabold text-slate-900">Onboarding & Training Progress</h3>
-                <p class="text-xs text-slate-500 mt-0.5">Tick modules as staff complete short Roman Urdu SOP checklists.</p>
-              </div>
               ${staff.map(m => {
                 const done = (m.completed_modules || []).length;
                 const pct = Math.round((done / Math.max(1, mods.length)) * 100);
                 return `
-                  <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-2.5">
+                  <div class="bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs space-y-2.5">
                     <div class="flex items-center justify-between">
-                      <div>
-                        <div class="text-xs font-extrabold text-slate-900">${esc(m.name)} <span class="font-medium text-slate-500">· ${esc(m.role)}</span></div>
-                      </div>
-                      <span class="text-xs font-extrabold ${pct === 100 ? "text-emerald-700" : "text-amber-700"} tabular-nums">${pct}% (${done}/${mods.length})</span>
+                      <div class="text-xs font-extrabold text-slate-900 dark:text-white">${esc(m.name)} <span class="font-medium text-slate-500 dark:text-slate-400">· ${esc(m.role)}</span></div>
+                      <span class="text-xs font-extrabold ${pct === 100 ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400"} tabular-nums">${pct}% (${done}/${mods.length})</span>
                     </div>
-                    <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                      <div class="h-full ${pct === 100 ? "bg-emerald-500" : "bg-amber-500"} rounded-full transition-all" style="width:${pct}%"></div>
-                    </div>
+                    <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden"><div class="h-full ${pct === 100 ? "bg-emerald-500" : "bg-amber-500"} rounded-full" style="width:${pct}%"></div></div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
                       ${mods.map(mod => {
                         const checked = (m.completed_modules || []).includes(mod.id);
                         return `
-                          <label class="flex items-start gap-2 p-2 rounded-lg border ${checked ? "bg-emerald-50/70 border-emerald-200" : "bg-slate-50 border-slate-200/80"} cursor-pointer text-[11px]">
+                          <label class="flex items-start gap-2 p-2 rounded-lg border ${checked ? "bg-emerald-50/70 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-500/30" : "bg-slate-50 dark:bg-slate-950/70 border-slate-200/80 dark:border-slate-800"} cursor-pointer text-[11px]">
                             <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleOnboarding('${esc(m.staff_id)}', '${esc(mod.id)}')" class="mt-0.5 accent-emerald-600" />
                             <div>
-                              <div class="font-bold text-slate-800 leading-tight">${esc(mod.title)}</div>
+                              <div class="font-bold text-slate-800 dark:text-slate-100 leading-tight">${esc(mod.title)}</div>
                               <div class="text-[10px] text-slate-400">${esc(mod.duration)}</div>
                             </div>
                           </label>
@@ -1529,42 +1559,35 @@
               }).join("")}
             </div>
 
-            <!-- Right: AI Roman Urdu Staff Training Coach (Bedrock) -->
-            <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col gap-4 h-fit">
+            <div class="lg:col-span-6 bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs flex flex-col gap-4 h-fit">
               <div>
-                <h3 class="text-sm font-extrabold text-slate-900">AI Store SOP & Training Coach (Bedrock)</h3>
-                <p class="text-xs text-slate-500 mt-0.5">New hires ask operational questions in Roman Urdu instead of interrupting the owner 30 times a day.</p>
+                <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">AI Roman Urdu SOP &amp; Training Coach</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Staff ask operational policy questions in Roman Urdu grounded in your live DynamoDB guardrails.</p>
               </div>
               <div class="flex items-center gap-2">
-                <span class="text-xs font-bold text-slate-600 shrink-0">Asking as:</span>
-                <select id="coach-staff-select" class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-semibold">
+                <span class="text-xs font-bold text-slate-600 dark:text-slate-300 shrink-0">Asking as:</span>
+                <select id="coach-staff-select" class="flex-1 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-900 dark:text-white">
                   ${staff.map(m => `<option value="${esc(m.staff_id)}">${esc(m.name)} (${esc(m.role)})</option>`).join("")}
                 </select>
               </div>
               <div class="flex flex-wrap gap-1.5">
-                <button onclick="askCoach('bhai agar customer 20% discount mange to kya bolna hai?')" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 border border-slate-200 text-slate-700">20% discount rule?</button>
-                <button onclick="askCoach('agar kisi customer ke 3 COD returns hon to parcel bhej dein?')" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 border border-slate-200 text-slate-700">3 RTO buyer SOP?</button>
-                <button onclick="askCoach('glass serum bottle kaise pack karni hai aur toot jaye to kya karein?')" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 border border-slate-200 text-slate-700">Fragile packing SOP?</button>
+                <button onclick="askCoach('bhai agar customer 20% discount mange to kya bolna hai?')" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">20% discount rule?</button>
+                <button onclick="askCoach('agar kisi customer ke 3 COD returns hon to parcel bhej dein?')" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">3 RTO buyer SOP?</button>
+                <button onclick="askCoach('glass serum bottle kaise pack karni hai aur toot jaye to kya karein?')" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">Fragile packing SOP?</button>
               </div>
               <div class="flex gap-2">
-                <input id="coach-question" dir="auto" placeholder="Ask any store policy question in Roman Urdu or Urdu..." class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs focus:bg-white focus:outline-none focus:border-emerald-500" />
-                <button id="btn-ask-coach" onclick="askCoach()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shrink-0">Ask SOP Coach</button>
+                <input id="coach-question" dir="auto" placeholder="Ask any store policy question in Roman Urdu or Urdu..." class="flex-1 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500" />
+                <button id="btn-ask-coach" onclick="askCoach()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shrink-0">Ask Coach</button>
               </div>
               <div class="space-y-3 max-h-[380px] overflow-y-auto scroll-clean">
-                ${!coachLog.length ? `
-                  <div class="border border-dashed border-slate-300 rounded-xl p-6 text-center text-xs text-slate-400">
-                    Tap any sample question above or type a Roman Urdu question to see live Bedrock SOP coaching grounded in your real store guardrails!
-                  </div>
-                ` : coachLog.map(c => `
-                  <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2">
+                ${!coachLog.length ? `<div class="border border-dashed border-slate-300 dark:border-slate-700 rounded-xl p-6 text-center text-xs text-slate-400">Tap any sample question above to see live Amazon Bedrock SOP coaching!</div>` : coachLog.map(c => `
+                  <div class="bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 space-y-2">
                     <div class="flex items-center justify-between gap-2">
-                      <span class="text-[11px] font-extrabold text-slate-800">${esc(c.staff_name)} asked:</span>
-                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">${esc(c.policy_tag)}</span>
+                      <span class="text-[11px] font-extrabold text-slate-800 dark:text-slate-100">${esc(c.staff_name)} asked:</span>
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300">${esc(c.policy_tag)}</span>
                     </div>
-                    <p dir="auto" class="text-xs text-slate-600 italic">"${esc(c.question)}"</p>
-                    <div dir="auto" class="bg-white border border-emerald-200 rounded-lg p-2.5 text-xs text-slate-900 leading-relaxed font-medium">
-                      ${esc(c.answer_roman_urdu)}
-                    </div>
+                    <p dir="auto" class="text-xs text-slate-500 dark:text-slate-400 italic">"${esc(c.question)}"</p>
+                    <div dir="auto" class="bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-500/30 rounded-lg p-2.5 text-xs text-slate-900 dark:text-slate-100 leading-relaxed font-medium">${esc(c.answer_roman_urdu)}</div>
                   </div>
                 `).join("")}
               </div>
@@ -1574,69 +1597,63 @@
         return;
       }
 
-      // TAB 4: SHIFT HANDOVER & KEEPING THE TEAM ON THE SAME PAGE
+      // Shift Handover
       const pendingHo = appState.pending_handover;
       const broadcasts = appState.team_broadcasts || [];
       body.innerHTML = `
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <!-- Left: AI Handover Generator + Rule 3 Approval -->
-          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4 h-fit">
+          <div class="lg:col-span-6 bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4 h-fit">
             <div>
-              <h3 class="text-sm font-extrabold text-slate-900">AI Shift Handover Brief (Amazon Bedrock)</h3>
-              <p class="text-xs text-slate-500 mt-0.5">Reads live confirmed COD parcels, held high-risk buyers, low-stock SKUs & staff attendance to keep incoming shifts 100% aligned.</p>
+              <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">AI Shift Handover Brief (Amazon Bedrock)</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Reads live orders, held high-risk CODs, low-stock SKUs &amp; attendance to keep incoming shifts aligned.</p>
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">Outgoing Shift</label>
-                <select id="ho-from" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold">
+                <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">Outgoing Shift</label>
+                <select id="ho-from" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold text-slate-900 dark:text-white">
                   <option>Morning Shift (Hamza)</option>
                   <option>Warehouse Shift (Faisal)</option>
                 </select>
               </div>
               <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">Incoming Shift</label>
-                <select id="ho-to" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold">
-                  <option>Evening Shift (Sana & Riders)</option>
+                <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">Incoming Shift</label>
+                <select id="ho-to" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold text-slate-900 dark:text-white">
+                  <option>Evening Shift (Sana &amp; Riders)</option>
                   <option>Next Morning Opening Team</option>
                 </select>
               </div>
             </div>
-            <button id="btn-gen-handover" onclick="generateHandover()" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shadow-xs transition">
-              ✨ Generate AI Shift Handover Brief
-            </button>
+            <button id="btn-gen-handover" onclick="generateHandover()" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shadow-xs transition">✨ Generate AI Shift Handover Brief</button>
 
             ${pendingHo ? `
-              <div class="p-4 rounded-2xl bg-sky-50/70 border border-sky-200 space-y-3">
+              <div class="p-4 rounded-2xl bg-sky-50/70 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-500/30 space-y-3">
                 <div class="flex items-center justify-between">
-                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-800">Draft Ready · Rule 3 Review Required</span>
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-white text-slate-600 border border-sky-200">${pendingHo.ai_source === "aws_bedrock" ? "AWS Bedrock" : "Local AI"}</span>
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-800 dark:text-sky-300">Draft Ready · Rule 3 Review</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-sky-200 dark:border-sky-500/30">${pendingHo.ai_source === "aws_bedrock" ? "AWS Bedrock" : "Local AI"}</span>
                 </div>
-                <input id="ho-draft-title" value="${esc(pendingHo.title)}" class="w-full bg-white border border-sky-200 rounded-lg px-3 py-1.5 text-xs font-bold text-slate-900" />
-                <textarea id="ho-draft-text" rows="5" dir="auto" class="w-full bg-white border border-sky-200 rounded-xl px-3 py-2 text-xs text-slate-800 leading-relaxed">${esc(pendingHo.brief_roman_urdu)}</textarea>
-                <button onclick="approveHandover()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition">
-                  ✓ Approve & Broadcast to Team WhatsApp Group
-                </button>
+                <input id="ho-draft-title" value="${esc(pendingHo.title)}" class="w-full bg-white dark:bg-slate-950 border border-sky-200 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs font-bold text-slate-900 dark:text-white" />
+                <textarea id="ho-draft-text" rows="5" dir="auto" class="w-full bg-white dark:bg-slate-950 border border-sky-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-slate-100 leading-relaxed">${esc(pendingHo.brief_roman_urdu)}</textarea>
+                <button onclick="approveHandover()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition">✓ Approve &amp; Broadcast to Team</button>
               </div>
             ` : ""}
           </div>
 
-          <!-- Right: Live Team Notice Board -->
           <div class="lg:col-span-6 space-y-3">
-            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex items-center justify-between">
+            <div class="bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs flex items-center justify-between">
               <div>
-                <h3 class="text-sm font-extrabold text-slate-900">Team Notice Board (Approved Broadcasts)</h3>
-                <p class="text-xs text-slate-500">Every shift stays on the same page with timestamped briefs.</p>
+                <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Team Notice Board</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Owner-approved shift broadcasts synced across shifts.</p>
               </div>
-              <span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">${broadcasts.length} sent</span>
+              <span class="text-xs font-extrabold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 px-2.5 py-0.5 rounded-full">${broadcasts.length} sent</span>
             </div>
             ${broadcasts.map(b => `
-              <article class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-2">
+              <article class="bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs space-y-2">
                 <div class="flex items-center justify-between gap-2">
-                  <span class="text-xs font-extrabold text-slate-900">${esc(b.title)}</span>
-                  <span class="text-[10px] font-semibold text-slate-400">${fmtTime(b.sent_at)}</span>
+                  <span class="text-xs font-extrabold text-slate-900 dark:text-white">${esc(b.title)}</span>
+                  <span class="text-[10px] text-slate-400">${fmtTime(b.sent_at)}</span>
                 </div>
-                <p dir="auto" class="text-xs text-slate-700 leading-relaxed whitespace-pre-wrap bg-slate-50 p-3 rounded-xl border border-slate-200/70">${esc(b.text)}</p>
-                <div class="text-[10px] font-bold text-emerald-700">✓ Approved & Broadcast by ${esc(b.approved_by || "Store Owner")}</div>
+                <p dir="auto" class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-wrap bg-slate-50 dark:bg-slate-950/70 p-3 rounded-xl border border-slate-200/70 dark:border-slate-800">${esc(b.text)}</p>
+                <div class="text-[10px] font-bold text-emerald-700 dark:text-emerald-400">✓ Approved by ${esc(b.approved_by || "Store Owner")}</div>
               </article>
             `).join("")}
           </div>
@@ -1645,42 +1662,43 @@
     }
 
     // =========================================================================
-    // Operations Drawer Renderer
+    // Page 4: Store Operations Renderer (Full Dedicated Page)
     // =========================================================================
-    function renderDrawer() {
+    function renderOperationsPage() {
       ["inventory", "guardrails", "dispatch"].forEach(t => {
-        const el = document.getElementById(`dtab-${t}`);
-        el.className = t === activeDrawerTab
-          ? "pb-2.5 border-b-2 border-emerald-600 text-emerald-700"
-          : "pb-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-900";
+        const el = document.getElementById(`ops-tab-${t}`);
+        el.className = t === activeOpsTab
+          ? "px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-xs transition"
+          : "px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition";
       });
 
-      const content = document.getElementById("drawer-content");
+      const body = document.getElementById("ops-body");
 
-      if (activeDrawerTab === "inventory") {
+      if (activeOpsTab === "inventory") {
         const lowCut = appState.guardrails.low_stock_threshold;
-        content.innerHTML = `
-          <div class="space-y-3">
-            <p class="text-xs text-slate-500">Live inventory synced to Amazon DynamoDB. Drops automatically on order approval; triggers a Supplier Restock PO card at ≤ ${lowCut} units.</p>
+        body.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             ${appState.catalog.map(s => {
               const margin = s.price_pkr - s.cogs_pkr;
-              const pill = s.stock <= lowCut ? "bg-amber-100 text-amber-900 border-amber-300" : "bg-emerald-50 text-emerald-800 border-emerald-200";
+              const pill = s.stock <= lowCut
+                ? "bg-amber-100 dark:bg-amber-500/20 text-amber-900 dark:text-amber-300 border-amber-300 dark:border-amber-500/40"
+                : "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30";
               return `
-                <div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-2xs">
+                <div class="bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-xs space-y-2.5">
                   <div class="flex items-start justify-between gap-2">
                     <div>
                       <div class="flex items-center gap-2">
                         <span class="text-[10px] font-mono font-bold text-slate-400">${esc(s.sku)}</span>
-                        <span class="text-xs font-extrabold text-slate-900">${esc(s.name)}</span>
+                        <span class="text-sm font-extrabold text-slate-900 dark:text-white">${esc(s.name)}</span>
                       </div>
-                      <div class="text-[11px] text-slate-500 mt-0.5 tabular-nums">
-                        Price: <strong class="text-slate-800">${fmtPKR(s.price_pkr)}</strong> · COGS: ${fmtPKR(s.cogs_pkr)} · Margin: <strong class="text-emerald-700">${fmtPKR(margin)}</strong> · Cycle: ${s.replenishment_days}d
+                      <div class="text-xs text-slate-500 dark:text-slate-400 mt-1 tabular-nums">
+                        Price: <strong class="text-slate-800 dark:text-slate-100">${fmtPKR(s.price_pkr)}</strong> · COGS: ${fmtPKR(s.cogs_pkr)} · Margin: <strong class="text-emerald-700 dark:text-emerald-400">${fmtPKR(margin)}</strong> · Cycle: ${s.replenishment_days}d
                       </div>
                     </div>
                     <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg border shrink-0 tabular-nums ${pill}">${s.stock} left</span>
                   </div>
-                  <div class="mt-2 text-[11px] font-medium text-sky-800 bg-sky-50 border border-sky-200/70 rounded-lg px-2.5 py-1">
-                    💡 ${esc(s.upsell_offer)}
+                  <div class="text-xs font-medium text-sky-800 dark:text-sky-300 bg-sky-50 dark:bg-sky-500/10 border border-sky-200/70 dark:border-sky-500/25 rounded-xl px-3 py-2">
+                    💡 Upsell Bundle: ${esc(s.upsell_offer)}
                   </div>
                 </div>
               `;
@@ -1690,66 +1708,101 @@
         return;
       }
 
-      if (activeDrawerTab === "guardrails") {
+      if (activeOpsTab === "guardrails") {
         const g = appState.guardrails;
-        content.innerHTML = `
-          <form onsubmit="saveGuardrails(event)" class="space-y-4">
-            <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 font-medium">
-              Saved straight to DynamoDB and injected <strong>live</strong> into Amazon Bedrock's system prompt & Staff SOP Coach.
+        body.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <form onsubmit="saveGuardrails(event)" class="lg:col-span-7 bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs space-y-4">
+              <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Configure Deterministic Store Guardrails</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Max Upsell Discount (%)</label>
+                  <input id="g-max-disc" type="number" min="0" max="50" value="${g.max_discount_pct}" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-sm font-bold text-slate-900 dark:text-white" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">High COD Risk Cutoff (RTOs)</label>
+                  <input id="g-cod-cutoff" type="number" min="1" max="10" value="${g.cod_risk_threshold}" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-sm font-bold text-slate-900 dark:text-white" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Free Shipping Threshold (PKR)</label>
+                  <input id="g-free-ship" type="number" min="500" max="20000" step="100" value="${g.free_shipping_threshold_pkr}" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-sm font-bold text-slate-900 dark:text-white" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Low-Stock Supplier Alert (Units)</label>
+                  <input id="g-low-stock" type="number" min="1" max="30" value="${g.low_stock_threshold}" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-sm font-bold text-slate-900 dark:text-white" />
+                </div>
+              </div>
+              <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition">Save Live Guardrails to DynamoDB</button>
+            </form>
+
+            <div class="lg:col-span-5 bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs space-y-3 h-fit">
+              <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">How Guardrails Protect Your Margin</h4>
+              <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">Every setting here persists to <strong>Amazon DynamoDB</strong> and is injected live into <strong>Amazon Bedrock's</strong> system prompt on the very next customer chat and Staff SOP Coach question.</p>
+              <ul class="text-xs text-slate-500 dark:text-slate-400 space-y-2 list-disc pl-4">
+                <li>AI can never hallucinate a discount above <strong>${g.max_discount_pct}%</strong>.</li>
+                <li>Buyers with <strong>≥ ${g.cod_risk_threshold} RTO returns</strong> trigger the mandatory Rule 3 safety gate.</li>
+                <li>When any SKU drops to <strong>≤ ${g.low_stock_threshold} units</strong>, Vapsi auto-drafts a Supplier Restock PO card.</li>
+              </ul>
             </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Maximum Upsell Discount (%)</label>
-              <input id="g-max-disc" type="number" min="0" max="50" value="${g.max_discount_pct}" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">High COD Risk Cutoff (Past RTO Returns)</label>
-              <input id="g-cod-cutoff" type="number" min="1" max="10" value="${g.cod_risk_threshold}" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Free COD Shipping Threshold (PKR)</label>
-              <input id="g-free-ship" type="number" min="500" max="20000" step="100" value="${g.free_shipping_threshold_pkr}" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Low-Stock Supplier Alert Threshold (Units)</label>
-              <input id="g-low-stock" type="number" min="1" max="30" value="${g.low_stock_threshold}" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold" />
-            </div>
-            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition">
-              Save Live Guardrails
-            </button>
-          </form>
+          </div>
         `;
         return;
       }
 
+      // COD Dispatch Sheet
       const orders = appState.dispatch_orders || [];
-      content.innerHTML = `
-        <div class="space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <p class="text-xs text-slate-500">Ready-to-ship parcels for TCS / Leopards / PostEx.</p>
-            <div class="flex gap-1.5 shrink-0">
-              <button onclick="copyDispatchText()" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-xs font-bold text-slate-700">📋 Copy</button>
-              <button onclick="exportDispatchCSV()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white">⬇ CSV</button>
+      body.innerHTML = `
+        <div class="bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Ready-to-Ship COD Dispatch Sheet</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Formatted for instant upload to TCS, Leopards, Trax, or PostEx.</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="copyDispatchText()" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200">📋 Copy Sheet</button>
+              <button onclick="exportDispatchCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white shadow-xs">⬇ Export CSV</button>
             </div>
           </div>
           ${!orders.length ? `
-            <div class="bg-white border border-dashed border-slate-300 rounded-xl p-8 text-center text-xs text-slate-400">
-              No confirmed COD orders yet. Approve an order card to generate a dispatch slip automatically!
+            <div class="p-12 text-center text-xs text-slate-500 dark:text-slate-400">
+              No confirmed COD parcels yet. Go to <a href="/commerce" onclick="navigateTo(event, '/commerce')" class="font-bold text-emerald-600 dark:text-emerald-400 underline">Commerce Hub</a> and approve an order card to populate this sheet automatically!
             </div>
-          ` : orders.map(o => `
-            <div class="bg-white border border-slate-200 rounded-xl p-3.5 text-xs space-y-1 shadow-2xs">
-              <div class="flex items-center justify-between">
-                <span class="font-mono font-bold text-emerald-700">${esc(o.dispatch_id)}</span>
-                <span class="font-extrabold text-slate-900 tabular-nums">COD: ${fmtPKR(o.cod_amount_pkr)}</span>
-              </div>
-              <div class="font-bold text-slate-800">${esc(o.customer_name)} · ${esc(o.city)}</div>
-              <div class="text-slate-500">${esc(o.customer_phone)} · ${o.quantity}× ${esc(o.product_name)} (${esc(o.sku)})</div>
-              <div class="text-[10px] text-slate-400">Shipping: ${o.shipping_pkr === 0 ? "FREE" : fmtPKR(o.shipping_pkr)} · Upsell: ${o.upsell_added ? "Yes" : "No"}</div>
+          ` : `
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 dark:bg-slate-950/70 text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                  <tr>
+                    <th class="px-5 py-3">Dispatch ID</th>
+                    <th class="px-4 py-3">Customer</th>
+                    <th class="px-4 py-3">City</th>
+                    <th class="px-4 py-3">Item &amp; Qty</th>
+                    <th class="px-4 py-3">Shipping</th>
+                    <th class="px-5 py-3 text-right">COD Amount</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                  ${orders.map(o => `
+                    <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                      <td class="px-5 py-3 font-mono font-bold text-emerald-700 dark:text-emerald-400">${esc(o.dispatch_id)}</td>
+                      <td class="px-4 py-3"><div class="font-bold text-slate-900 dark:text-white">${esc(o.customer_name)}</div><div class="text-[11px] text-slate-400">${esc(o.customer_phone)}</div></td>
+                      <td class="px-4 py-3 font-semibold text-slate-700 dark:text-slate-200">${esc(o.city)}</td>
+                      <td class="px-4 py-3 text-slate-700 dark:text-slate-200">${o.quantity}× ${esc(o.product_name)} <span class="text-slate-400">(${esc(o.sku)})</span></td>
+                      <td class="px-4 py-3">${o.shipping_pkr === 0 ? `<span class="text-emerald-600 dark:text-emerald-400 font-bold">FREE</span>` : fmtPKR(o.shipping_pkr)}</td>
+                      <td class="px-5 py-3 text-right font-extrabold text-slate-900 dark:text-white tabular-nums">${fmtPKR(o.cod_amount_pkr)}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
             </div>
-          `).join("")}
+          `}
         </div>
       `;
     }
 
+    // Boot
+    syncThemeButton();
+    currentRoute = resolveRoute(window.location.pathname);
+    applyActivePage();
     fetchState();
   </script>
 </body>
