@@ -16,17 +16,20 @@ Endpoints:
 
 from __future__ import annotations
 
+import hmac
+import os
+import re
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from pydantic import BaseModel, Field
 
-from aws_service import VapsiAWSService
+from aws_service import HARD_MAX_DISCOUNT_PCT, VapsiAWSService
 
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_INDEX = BASE_DIR / "static" / "index.html"
@@ -48,10 +51,21 @@ service = VapsiAWSService()
 
 
 @app.middleware("http")
-async def sync_serverless_state(request, call_next):
-    if request.url.path.startswith("/api/") and not request.url.path.endswith("/reset"):
+async def sync_serverless_state(request: Request, call_next):
+    path = request.url.path
+    # Performance: skip full DynamoDB scan on Meta webhook (loads lazily only for new text msgs),
+    # health checks, and reset.
+    skip_scan = (
+        path == "/api/whatsapp/webhook"
+        or path == "/api/health"
+        or path.endswith("/reset")
+    )
+    if path.startswith("/api/") and not skip_scan:
         service.reload_if_serverless()
-    return await call_next(request)
+    response = await call_next(request)
+    if path.startswith("/api/"):
+        response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 # ------------------------------------------------------------------
@@ -76,7 +90,7 @@ class RejectActionRequest(BaseModel):
 
 
 class GuardrailsUpdateRequest(BaseModel):
-    max_discount_pct: int = Field(..., ge=0, le=50)
+    max_discount_pct: int = Field(..., ge=0, le=HARD_MAX_DISCOUNT_PCT)
     cod_risk_threshold: int = Field(..., ge=1, le=10)
     free_shipping_threshold_pkr: int = Field(default=3000, ge=500, le=20000)
     low_stock_threshold: int = Field(default=6, ge=1, le=30)
@@ -174,7 +188,11 @@ def serve_hero_bg():
 
 @app.get("/api/health")
 def health_check():
-    return {"status": "ok", "aws": service.get_status()}
+    return {
+        "status": "ok",
+        "aws": service.get_status(),
+        "whatsapp": service.get_whatsapp_status(),
+    }
 
 
 @app.get("/api/state")
@@ -182,53 +200,214 @@ def get_state():
     return _serialize_state()
 
 
-@app.post("/api/webhook/message")
-def receive_whatsapp_message(payload: IncomingMessageRequest):
-    customer = _find_customer(payload.customer_id)
-    now_iso = datetime.now(timezone.utc).isoformat()
+def _normalize_digits(phone: str) -> str:
+    return re.sub(r"[^\d]", "", str(phone or ""))
 
-    # 1. Log incoming customer message in WhatsApp simulator thread
+
+def _find_or_build_whatsapp_customer(wa_id: str, profile_name: str | None = None) -> dict:
+    """Match an incoming WhatsApp sender against known profiles or build a live WhatsApp buyer profile."""
+    clean_wa = _normalize_digits(wa_id)
+    tail = clean_wa[-10:] if len(clean_wa) >= 10 else clean_wa
+    for c in service.state["customers"]:
+        c_digits = _normalize_digits(c.get("phone", ""))
+        if tail and c_digits.endswith(tail):
+            return c
+
+    display_name = (profile_name or "").strip()[:80] or f"WhatsApp +{clean_wa}"
+    return {
+        "customer_id": f"WA-{clean_wa}",
+        "name": display_name,
+        "city": "Pakistan",
+        "phone": f"+{clean_wa}",
+        "completed_orders": 0,
+        "rto_returns": 0,
+        "tier": "NEW",
+        "risk_profile": "LOW",
+        "last_purchased_sku": None,
+        "days_since_last_order": None,
+        "notes": "Live inbound WhatsApp Cloud API customer.",
+        "synthetic_tag": "[LIVE WHATSAPP]",
+    }
+
+
+def _create_customer_action_card(
+    customer: dict,
+    message_text: str,
+    is_voice: bool = False,
+    source: str = "simulator",
+    wa_id: str | None = None,
+    wa_message_id: str | None = None,
+) -> dict:
+    """Shared ingestion pipeline used by BOTH Simulator and Live WhatsApp Cloud API."""
+    now_iso = datetime.now(timezone.utc).isoformat()
+    safe_text = str(message_text or "").strip()[:1000]
+
+    # 1. Log incoming customer message
     in_msg = {
         "id": f"msg-{uuid.uuid4().hex[:8]}",
         "sender": "customer",
-        "text": payload.message.strip(),
+        "text": safe_text,
         "timestamp": now_iso,
-        "is_voice": payload.is_voice,
+        "is_voice": is_voice,
+        "source": source,
     }
     service.state["chats"].setdefault(customer["customer_id"], []).append(in_msg)
-    service.persist_chat_message(customer["customer_id"], in_msg)
 
-    # 2. Analyze via Amazon Bedrock (or resilient local fallback)
+    # 2. Analyze via Amazon Bedrock (or resilient local fallback) with strict server-side clamping
     analysis, ai_source = service.analyze_customer_message(
         customer=customer,
-        message=payload.message.strip(),
-        is_voice=payload.is_voice,
+        message=safe_text,
+        is_voice=is_voice,
     )
 
-    # 3. Create PENDING_APPROVAL Action Card (Strict Rule 3 HITL — nothing sent yet!)
+    # 3. Create PENDING_APPROVAL Action Card (Strict Rule 3 HITL — NEVER auto-sends!)
     action_id = f"ACT-{uuid.uuid4().hex[:8].upper()}"
-    card_type = "HIGH_RISK_ORDER" if analysis["cod_risk_flag"] == "HIGH" else (
-        "COMPLAINT" if analysis["intent"] == "COMPLAINT" else "CUSTOMER_MESSAGE"
+    card_type = (
+        "HIGH_RISK_ORDER"
+        if analysis["cod_risk_flag"] == "HIGH"
+        else ("COMPLAINT" if analysis["intent"] == "COMPLAINT" else "CUSTOMER_MESSAGE")
     )
 
     card = {
         "action_id": action_id,
         "sk": f"{now_iso}_{action_id}",
+        "source": source,
+        "wa_id": wa_id,
+        "wa_message_id": wa_message_id,
+        "whatsapp_send_error": None,
         "card_type": card_type,
         "status": "PENDING_APPROVAL",
         "customer_id": customer["customer_id"],
         "customer_name": customer["name"],
         "customer_phone": customer["phone"],
-        "customer_message": payload.message.strip(),
-        "is_voice": payload.is_voice,
+        "customer_message": safe_text,
+        "is_voice": is_voice,
         "ai_source": ai_source,
         "created_at": now_iso,
         "analysis": analysis,
     }
 
     service.state["actions"].insert(0, card)
-    service.persist_action(card)
+    service.persist_batch(
+        [
+            (f"CHAT#{customer['customer_id']}", f"{in_msg['timestamp']}_{in_msg['id']}", in_msg),
+            ("ACTION", card["sk"], card),
+        ]
+    )
+    return card
 
+
+# ------------------------------------------------------------------
+# Meta WhatsApp Cloud API Webhook (GET Verification + POST Inbound)
+# ------------------------------------------------------------------
+
+
+@app.get("/api/whatsapp/webhook")
+def verify_whatsapp_webhook(
+    hub_mode: Optional[str] = Query(default=None, alias="hub.mode"),
+    hub_verify_token: Optional[str] = Query(default=None, alias="hub.verify_token"),
+    hub_challenge: Optional[str] = Query(default=None, alias="hub.challenge"),
+):
+    """Meta webhook verification endpoint (Requirement 1)."""
+    expected_token = os.getenv("WHATSAPP_VERIFY_TOKEN", "").strip()
+    if (
+        hub_mode == "subscribe"
+        and expected_token
+        and hub_verify_token
+        and hmac.compare_digest(hub_verify_token.strip(), expected_token)
+    ):
+        return PlainTextResponse(content=hub_challenge or "", status_code=200)
+    return PlainTextResponse(content="Forbidden", status_code=403)
+
+
+@app.post("/api/whatsapp/webhook")
+async def receive_meta_whatsapp_webhook(request: Request):
+    """
+    Meta WhatsApp Cloud API inbound webhook (Requirement 1).
+    - Parses entry[0].changes[0].value.messages[0] (safely handles nested/batch arrays).
+    - Ignores status updates and non-text messages.
+    - Deduplicates atomically in DynamoDB by WhatsApp message id.
+    - Runs the exact same Bedrock + risk + upsell pipeline and saves a PENDING_APPROVAL card
+      with source='whatsapp' (NEVER auto-replies).
+    - Always returns HTTP 200 quickly; never throws.
+    """
+    try:
+        body = await request.json()
+    except Exception:
+        return JSONResponse({"status": "ignored", "reason": "invalid_json"}, status_code=200)
+
+    try:
+        entries = body.get("entry") or []
+        if not isinstance(entries, list) or not entries:
+            return JSONResponse({"status": "ignored", "reason": "no_entry"}, status_code=200)
+
+        created_ids: list[str] = []
+        state_loaded = False
+
+        for entry in entries:
+            changes = (entry or {}).get("changes") or []
+            for change in changes:
+                value = (change or {}).get("value") or {}
+                messages = value.get("messages")
+                # Ignore delivery/read status updates and non-message webhooks
+                if not isinstance(messages, list) or not messages:
+                    continue
+
+                contacts = value.get("contacts") or []
+                contact_name = None
+                if isinstance(contacts, list) and contacts:
+                    contact_name = (contacts[0] or {}).get("profile", {}).get("name")
+
+                for msg in messages:
+                    if not isinstance(msg, dict):
+                        continue
+                    # Ignore non-text messages (images, audio, reactions, stickers, etc.)
+                    if msg.get("type") != "text":
+                        continue
+
+                    text_body = ((msg.get("text") or {}).get("body") or "").strip()
+                    wa_id = str(msg.get("from") or "").strip()
+                    msg_id = str(msg.get("id") or "").strip()
+                    if not text_body or not wa_id or not msg_id:
+                        continue
+
+                    # Atomic DynamoDB deduplication BEFORE heavy work so retries exit in ~5ms
+                    if not service.claim_whatsapp_message_id(msg_id):
+                        continue
+
+                    if not state_loaded:
+                        service.reload_if_serverless()
+                        state_loaded = True
+
+                    customer = _find_or_build_whatsapp_customer(wa_id=wa_id, profile_name=contact_name)
+                    card = _create_customer_action_card(
+                        customer=customer,
+                        message_text=text_body,
+                        is_voice=False,
+                        source="whatsapp",
+                        wa_id=wa_id,
+                        wa_message_id=msg_id,
+                    )
+                    created_ids.append(card["action_id"])
+
+        return JSONResponse(
+            {"status": "ok", "cards_created": len(created_ids), "action_ids": created_ids},
+            status_code=200,
+        )
+    except Exception:
+        # Meta requires HTTP 200 to stop aggressive webhook retries; never leak secrets or crash
+        return JSONResponse({"status": "handled_with_warning"}, status_code=200)
+
+
+@app.post("/api/webhook/message")
+def receive_whatsapp_message(payload: IncomingMessageRequest):
+    customer = _find_customer(payload.customer_id)
+    card = _create_customer_action_card(
+        customer=customer,
+        message_text=payload.message,
+        is_voice=payload.is_voice,
+        source="simulator",
+    )
     return {"action": card, "state": _serialize_state()}
 
 
@@ -247,9 +426,43 @@ def approve_action(action_id: str, payload: ApproveActionRequest):
             detail="Rule 3 Safety Gate: Confirm phone verification or advance payment before approving a HIGH COD risk order.",
         )
 
+    card_type = card.get("card_type", "CUSTOMER_MESSAGE")
+    intent = analysis.get("intent", "INQUIRY")
+    sku_item = _find_sku(analysis.get("matched_sku"))
+    qty = max(0, int(analysis.get("quantity") or 0))
+
+    # Pre-validate stock BEFORE sending any live WhatsApp reply or mutating state
+    will_deduct_stock = card_type not in ("SUPPLIER_RESTOCK", "RETENTION_NUDGE") and intent in ("ORDER", "REORDER") and sku_item is not None and qty > 0
+    if will_deduct_stock and sku_item["stock"] < qty:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Insufficient stock for {sku_item['name']} (only {sku_item['stock']} left).",
+        )
+
     original_draft = analysis.get("draft_reply_roman_urdu", "")
     final_reply = (payload.edited_reply or original_draft).strip()
+    if not final_reply:
+        raise HTTPException(status_code=400, detail="Reply message cannot be empty.")
     was_edited = bool(payload.edited_reply and payload.edited_reply.strip() != original_draft.strip())
+
+    # Requirement 2: If card came from live WhatsApp, send via Meta Graph API FIRST.
+    # If sending fails, record error on the card and do NOT mark approved or deduct stock.
+    if card.get("source") == "whatsapp":
+        recipient = card.get("wa_id") or card.get("customer_phone") or ""
+        sent_ok, meta_msg_id, send_err = service.send_whatsapp_text(recipient, final_reply)
+        if not sent_ok:
+            card["whatsapp_send_error"] = send_err or "Failed to send WhatsApp message."
+            service.persist_action(card)
+            return JSONResponse(
+                status_code=502,
+                content={
+                    "detail": card["whatsapp_send_error"],
+                    "action": card,
+                    "state": _serialize_state(),
+                },
+            )
+        card["whatsapp_send_error"] = None
+        card["whatsapp_sent_message_id"] = meta_msg_id
 
     now_iso = datetime.now(timezone.utc).isoformat()
     card["status"] = "APPROVED"
@@ -262,22 +475,15 @@ def approve_action(action_id: str, payload: ApproveActionRequest):
     metrics["time_saved_minutes"] = round(metrics["time_saved_minutes"] + 3.8, 1)
 
     triggered_restock_card = None
-    card_type = card.get("card_type", "CUSTOMER_MESSAGE")
-    intent = analysis.get("intent", "INQUIRY")
-    sku_item = _find_sku(analysis.get("matched_sku"))
-    qty = int(analysis.get("quantity") or 0)
+    ddb_writes: list[tuple[str, str, dict]] = []
 
-    # Case A: Supplier Restock Card approved -> add restocked batch notification (Track 01)
+    # Case A: Supplier Restock Card approved -> add restocked batch (Track 01)
     if card_type == "SUPPLIER_RESTOCK":
         if sku_item:
             sku_item["stock"] += qty
-            service.persist_catalog_item(sku_item)
-        _append_audit(
-            action_id=action_id,
-            decision="APPROVED_RESTOCK",
-            summary=f"Approved Supplier PO: +{qty} units of {sku_item['name'] if sku_item else 'SKU'} to {card['customer_name']}.",
-            edited=was_edited,
-        )
+            ddb_writes.append(("CATALOG", sku_item["sku"], sku_item))
+        audit_summary = f"Approved Supplier PO: +{qty} units of {sku_item['name'] if sku_item else 'SKU'} to {card['customer_name']}."
+        audit_decision = "APPROVED_RESTOCK"
 
     # Case B: Retention Nudge approved -> send WhatsApp reminder + track recovered retention revenue (Track 02 & 03)
     elif card_type == "RETENTION_NUDGE":
@@ -291,18 +497,14 @@ def approve_action(action_id: str, payload: ApproveActionRequest):
                 "is_voice": False,
             }
             service.state["chats"].setdefault(card["customer_id"], []).append(out_msg)
-            service.persist_chat_message(card["customer_id"], out_msg)
+            ddb_writes.append((f"CHAT#{card['customer_id']}", f"{out_msg['timestamp']}_{out_msg['id']}", out_msg))
 
         rev = int(analysis.get("base_value_pkr") or 0)
         metrics["retention_revenue_pkr"] += rev
-        _append_audit(
-            action_id=action_id,
-            decision="EDITED_AND_APPROVED" if was_edited else "APPROVED",
-            summary=f"Sent 30-day replenishment nudge to {card['customer_name']} (Projected Rs. {rev:,}).",
-            edited=was_edited,
-        )
+        audit_summary = f"Sent 30-day replenishment nudge to {card['customer_name']} (Projected Rs. {rev:,})."
+        audit_decision = "EDITED_AND_APPROVED" if was_edited else "APPROVED"
 
-    # Case C: Regular Customer Order / Inquiry / Complaint
+    # Case C: Regular Customer Order / Inquiry / Complaint (Simulator OR Live WhatsApp)
     else:
         if card.get("customer_id"):
             out_msg = {
@@ -312,31 +514,27 @@ def approve_action(action_id: str, payload: ApproveActionRequest):
                 "timestamp": now_iso,
                 "action_id": action_id,
                 "is_voice": False,
+                "source": card.get("source", "simulator"),
             }
             service.state["chats"].setdefault(card["customer_id"], []).append(out_msg)
-            service.persist_chat_message(card["customer_id"], out_msg)
+            ddb_writes.append((f"CHAT#{card['customer_id']}", f"{out_msg['timestamp']}_{out_msg['id']}", out_msg))
 
-        # Safe stock deduction: ONLY for ORDER / REORDER with valid matched SKU and qty > 0
-        if intent in ("ORDER", "REORDER") and sku_item and qty > 0:
-            if sku_item["stock"] < qty:
-                raise HTTPException(
-                    status_code=400,
-                    detail=f"Insufficient stock for {sku_item['name']} (only {sku_item['stock']} left).",
-                )
+        if will_deduct_stock and sku_item:
             sku_item["stock"] -= qty
-            service.persist_catalog_item(sku_item)
+            ddb_writes.append(("CATALOG", sku_item["sku"], sku_item))
 
             metrics["orders_processed"] += 1
             upsell_lift = int(analysis.get("upsell_lift_pkr") or 0) if (payload.include_upsell and analysis.get("upsell_applied")) else 0
             metrics["aov_lift_pkr"] += upsell_lift
 
-            base_val = int(analysis.get("base_value_pkr") or (sku_item["price_pkr"] * qty))
+            base_val = int(sku_item["price_pkr"] * qty)
             total_cod = base_val + upsell_lift
             shipping_fee = 0 if total_cod >= service.state["guardrails"]["free_shipping_threshold_pkr"] else service.state["guardrails"]["standard_shipping_pkr"]
 
             dispatch_order = {
                 "dispatch_id": f"DSP-{uuid.uuid4().hex[:6].upper()}",
                 "action_id": action_id,
+                "source": card.get("source", "simulator"),
                 "customer_name": card["customer_name"],
                 "customer_phone": card["customer_phone"],
                 "city": analysis.get("detected_city") or "Islamabad",
@@ -350,7 +548,7 @@ def approve_action(action_id: str, payload: ApproveActionRequest):
                 "created_at": now_iso,
             }
             service.state["dispatch_orders"].insert(0, dispatch_order)
-            service.persist_dispatch(dispatch_order)
+            ddb_writes.append(("DISPATCH", dispatch_order["dispatch_id"], dispatch_order))
 
             # Check Low-Stock Threshold -> Auto-generate HITL Supplier Restock Card (Track 01)
             low_threshold = int(service.state["guardrails"].get("low_stock_threshold", 6))
@@ -363,17 +561,33 @@ def approve_action(action_id: str, payload: ApproveActionRequest):
             if sku_item["stock"] <= low_threshold and not already_pending_restock:
                 triggered_restock_card = service.build_supplier_restock_card(sku_item)
                 service.state["actions"].insert(0, triggered_restock_card)
-                service.persist_action(triggered_restock_card)
+                ddb_writes.append(("ACTION", triggered_restock_card["sk"], triggered_restock_card))
 
-        _append_audit(
-            action_id=action_id,
-            decision="EDITED_AND_APPROVED" if was_edited else "APPROVED",
-            summary=f"Approved {intent} reply to {card['customer_name']}" + (f" (Stock -{qty} {sku_item['sku']})" if (intent in ("ORDER", "REORDER") and sku_item and qty > 0) else ""),
-            edited=was_edited,
+        channel_note = " [Live WhatsApp Sent]" if card.get("source") == "whatsapp" else ""
+        audit_summary = (
+            f"Approved {intent} reply to {card['customer_name']}{channel_note}"
+            + (f" (Stock -{qty} {sku_item['sku']})" if (will_deduct_stock and sku_item) else "")
         )
+        audit_decision = "EDITED_AND_APPROVED" if was_edited else "APPROVED"
 
-    service.persist_action(card)
-    service.persist_metrics()
+    audit_entry = {
+        "audit_id": f"{now_iso}_{uuid.uuid4().hex[:6]}",
+        "action_id": action_id,
+        "decision": audit_decision,
+        "edited_by_human": was_edited,
+        "summary": audit_summary,
+        "timestamp": now_iso,
+    }
+    service.state["audit_log"].insert(0, audit_entry)
+
+    ddb_writes.extend(
+        [
+            ("ACTION", card["sk"], card),
+            ("METRICS", "GLOBAL", metrics),
+            ("AUDIT", audit_entry["audit_id"], audit_entry),
+        ]
+    )
+    service.persist_batch(ddb_writes)
 
     return {
         "action": card,

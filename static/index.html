@@ -130,8 +130,16 @@
       </a>
     </nav>
 
-    <!-- Right Controls: Role Switcher + Theme Toggle + Reset -->
+    <!-- Right Controls: WhatsApp Mode + Role Switcher + Theme Toggle + Reset -->
     <div class="flex items-center gap-2 shrink-0">
+      <span
+        id="wa-mode-pill"
+        class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 whitespace-nowrap"
+        title="Live Meta WhatsApp Cloud API status"
+      >
+        WhatsApp: Simulator mode
+      </span>
+
       <select
         id="operator-role-select"
         onchange="setOperatorRole(this.value)"
@@ -503,6 +511,11 @@
     let selectedCustomerId = "CUST-01";
     let activeConsoleTab = "pending";
     let isBusy = false;
+    let isPolling = false;
+    let lastStateSignature = "";
+    let knownLiveActionIds = new Set();
+    let draftCache = {};
+    let verifyCache = {};
     let recognition = null;
     let isRecording = false;
     let voiceLang = "ur-PK";
@@ -658,15 +671,54 @@
     // =========================================================================
     // API Calls
     // =========================================================================
-    async function fetchState() {
+    function computeStateSignature(state) {
+      if (!state) return "";
+      const actionsSig = (state.actions || []).map(a => `${a.action_id}:${a.status}:${a.whatsapp_send_error || ""}`).join("|");
+      const stockSig = (state.catalog || []).map(s => `${s.sku}:${s.stock}`).join(",");
+      const staffSig = (state.staff || []).map(s => `${s.staff_id}:${s.status}:${(s.completed_modules || []).length}`).join(",");
+      const appSig = (state.applicants || []).map(a => `${a.applicant_id}:${a.status}`).join(",");
+      const waMode = state.aws_status?.whatsapp?.mode || "simulator";
+      const m = state.metrics || {};
+      return `${actionsSig}#${stockSig}#${staffSig}#${appSig}#${waMode}#${m.orders_processed}:${m.aov_lift_pkr}:${m.retention_revenue_pkr}:${(state.dispatch_orders || []).length}:${(state.audit_log || []).length}`;
+    }
+
+    async function fetchState(isPoll = false) {
+      if (isPoll && (document.hidden || isBusy || isPolling)) return;
+      if (isPoll) isPolling = true;
       try {
-        const res = await fetch("/api/state");
+        const res = await fetch("/api/state", { cache: "no-store" });
         if (!res.ok) throw new Error("Failed to load operational state");
-        appState = await res.json();
+        const nextState = await res.json();
+        const nextSig = computeStateSignature(nextState);
+
+        // Detect newly arrived Live WhatsApp cards for instant notification
+        const livePending = (nextState.actions || []).filter(a => a.source === "whatsapp" && a.status === "PENDING_APPROVAL");
+        if (isPoll && appState) {
+          for (const card of livePending) {
+            if (!knownLiveActionIds.has(card.action_id)) {
+              showToast(`📩 New Live WhatsApp message from ${card.customer_name}!`, "emerald");
+            }
+          }
+        }
+        knownLiveActionIds = new Set(livePending.map(c => c.action_id));
+
+        // Skip redundant DOM work if nothing changed during background polling
+        if (isPoll && nextSig === lastStateSignature) return;
+
+        appState = nextState;
+        lastStateSignature = nextSig;
         renderHeaderBadges();
-        renderActivePage();
+
+        // Avoid interrupting active typing inside a draft textarea during 3s background poll
+        const activeTag = document.activeElement?.tagName;
+        const editingDraft = isPoll && (activeTag === "TEXTAREA" || activeTag === "INPUT");
+        if (!editingDraft) {
+          renderActivePage();
+        }
       } catch (err) {
-        showToast("Error loading state: " + err.message, "rose");
+        if (!isPoll) showToast("Error loading state: " + err.message, "rose");
+      } finally {
+        if (isPoll) isPolling = false;
       }
     }
 
@@ -713,12 +765,31 @@
           body: JSON.stringify({ edited_reply: textarea ? textarea.value : null, include_upsell: true, phone_verified: verifyBox ? verifyBox.checked : false }),
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || "Approval failed");
+        if (!res.ok) {
+          if (data.state) {
+            appState = data.state;
+            lastStateSignature = computeStateSignature(appState);
+            renderHeaderBadges();
+            renderActivePage();
+          }
+          throw new Error(data.detail || "Approval failed");
+        }
+        delete draftCache[actionId];
+        delete verifyCache[actionId];
         appState = data.state;
-        if (data.action?.customer_id) selectedCustomerId = data.action.customer_id;
+        lastStateSignature = computeStateSignature(appState);
+        if (data.action?.customer_id && !String(data.action.customer_id).startsWith("WA-")) {
+          selectedCustomerId = data.action.customer_id;
+        }
         renderHeaderBadges();
         renderActivePage();
-        showToast(data.triggered_restock_card ? "Approved! Low stock hit — Supplier Restock PO card queued." : "Approved! Reply sent & DynamoDB inventory updated.", data.triggered_restock_card ? "amber" : "emerald");
+        const sentViaLive = data.action?.source === "whatsapp";
+        showToast(
+          data.triggered_restock_card
+            ? "Approved! Low stock hit — Supplier Restock PO card queued."
+            : (sentViaLive ? "Approved & sent via Live WhatsApp Cloud API!" : "Approved! Reply sent & DynamoDB inventory updated."),
+          data.triggered_restock_card ? "amber" : "emerald"
+        );
       } catch (err) {
         showToast(err.message, "rose");
       } finally {
@@ -1040,6 +1111,7 @@
     function toggleHighRiskButton(actionId) {
       const box = document.getElementById(`verify-${actionId}`);
       const btn = document.getElementById(`approve-btn-${actionId}`);
+      if (box) verifyCache[actionId] = box.checked;
       if (box && btn) btn.disabled = !box.checked;
     }
 
@@ -1099,6 +1171,18 @@
       }
       if (homeMeta) {
         homeMeta.textContent = `Region: ${aws.region || "ap-southeast-2"} · Model: ${aws.model_id || "apac.amazon.nova-lite-v1:0"} · Table: ${aws.table_name || "VapsiEvents"}`;
+      }
+
+      const waPill = document.getElementById("wa-mode-pill");
+      const waLive = aws.whatsapp && aws.whatsapp.mode === "live";
+      if (waPill) {
+        if (waLive) {
+          waPill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span><span>WhatsApp: Live</span>`;
+          waPill.className = "hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/35 whitespace-nowrap";
+        } else {
+          waPill.textContent = "WhatsApp: Simulator mode";
+          waPill.className = "hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 whitespace-nowrap";
+        }
       }
     }
 
@@ -1252,11 +1336,16 @@
       const a = card.analysis || {};
       const skuObj = appState.catalog.find(s => s.sku === a.matched_sku);
       const isPending = card.status === "PENDING_APPROVAL";
+      const isLiveWa = card.source === "whatsapp";
       const isHighRisk = a.cod_risk_flag === "HIGH";
       const isSupplier = card.card_type === "SUPPLIER_RESTOCK";
       const isRetention = card.card_type === "RETENTION_NUDGE";
       const isComplaint = a.intent === "COMPLAINT";
       const blockedByRole = operatorRole === "staff" && isHighRisk;
+      const isVerifiedChecked = Boolean(verifyCache[card.action_id]);
+      const draftValue = (isPending && draftCache[card.action_id] !== undefined)
+        ? draftCache[card.action_id]
+        : (card.final_reply_sent || a.draft_reply_roman_urdu || "");
 
       let accent = "border-l-emerald-500";
       let tagStyle = "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30";
@@ -1303,18 +1392,20 @@
         } else if (isHighRisk) {
           gateHtml = `
             <label class="flex items-center gap-2.5 mb-3 p-2.5 rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 cursor-pointer">
-              <input id="verify-${esc(card.action_id)}" type="checkbox" onchange="toggleHighRiskButton('${esc(card.action_id)}')" class="w-4 h-4 accent-rose-600 rounded" />
+              <input id="verify-${esc(card.action_id)}" type="checkbox" ${isVerifiedChecked ? "checked" : ""} onchange="toggleHighRiskButton('${esc(card.action_id)}')" class="w-4 h-4 accent-rose-600 rounded" />
               <span class="text-xs font-semibold text-rose-900 dark:text-rose-200">Rule 3 Safety Gate: I phone-verified ${esc(card.customer_name)} or confirmed JazzCash/EasyPaisa advance.</span>
             </label>
           `;
         }
-        const btnLabel = isSupplier ? `Approve Supplier PO (+${a.quantity} Units)` : (isHighRisk ? "Verify & Send Confirmation" : "Approve & Send");
+        const btnLabel = isSupplier
+          ? `Approve Supplier PO (+${a.quantity} Units)`
+          : (isLiveWa ? (isHighRisk ? "Verify & Send via Live WhatsApp" : "Approve & Send via Live WhatsApp") : (isHighRisk ? "Verify & Send Confirmation" : "Approve & Send"));
         footer = `
           <div class="pt-3 border-t border-slate-100 dark:border-slate-800">
             ${gateHtml}
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
-                <button id="approve-btn-${esc(card.action_id)}" onclick="approveCard('${esc(card.action_id)}')" ${isHighRisk || blockedByRole ? "disabled" : ""} class="px-4 py-2 rounded-xl font-bold text-xs transition ${isHighRisk ? "bg-rose-600 hover:bg-rose-700 disabled:bg-slate-200 dark:disabled:bg-slate-800 disabled:text-slate-400 text-white" : "bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs"}">✓ ${btnLabel}</button>
+                <button id="approve-btn-${esc(card.action_id)}" onclick="approveCard('${esc(card.action_id)}')" ${(isHighRisk && !isVerifiedChecked) || blockedByRole ? "disabled" : ""} class="px-4 py-2 rounded-xl font-bold text-xs transition ${isHighRisk ? "bg-rose-600 hover:bg-rose-700 disabled:bg-slate-200 dark:disabled:bg-slate-800 disabled:text-slate-400 text-white" : "bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs"}">✓ ${btnLabel}</button>
                 <button onclick="rejectCard('${esc(card.action_id)}')" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/60 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:text-rose-700 dark:hover:text-rose-300 font-bold text-xs transition">Hold / Reject</button>
               </div>
               <span class="text-[10px] font-medium text-slate-400">🛡️ Human-in-the-Loop enforced</span>
@@ -1322,15 +1413,29 @@
           </div>
         `;
       } else {
-        footer = `<div class="pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] font-semibold ${card.status === "APPROVED" ? "text-emerald-700 dark:text-emerald-400" : "text-amber-700 dark:text-amber-400"}"><span>${card.status === "APPROVED" ? "✓ Approved & executed" : "⏸ Held — zero message sent"}</span><span class="text-slate-400 font-normal">${fmtTime(card.approved_at || card.held_at)}</span></div>`;
+        footer = `<div class="pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] font-semibold ${card.status === "APPROVED" ? "text-emerald-700 dark:text-emerald-400" : "text-amber-700 dark:text-amber-400"}"><span>${card.status === "APPROVED" ? (isLiveWa ? "✓ Approved & sent via Live WhatsApp" : "✓ Approved & executed") : "⏸ Held — zero message sent"}</span><span class="text-slate-400 font-normal">${fmtTime(card.approved_at || card.held_at)}</span></div>`;
       }
+
+      const liveBadge = isLiveWa
+        ? `<span class="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wide px-2 py-0.5 rounded-full bg-emerald-600 text-white shadow-2xs"><span class="w-1.5 h-1.5 rounded-full bg-emerald-200 animate-pulse"></span>Live WhatsApp</span>`
+        : "";
+
+      const sendErrorBox = card.whatsapp_send_error
+        ? `<div class="p-3 rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-300 dark:border-rose-500/40 text-xs text-rose-800 dark:text-rose-200"><div class="font-extrabold mb-0.5">⚠️ WhatsApp Send Failed (Not Marked Sent)</div><div>${esc(card.whatsapp_send_error)}</div></div>`
+        : "";
+
+      const stockWarnBox = a.stock_warning
+        ? `<div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/35 text-[11px] font-semibold text-amber-900 dark:text-amber-200">⚠️ ${esc(a.stock_warning)}</div>`
+        : "";
 
       return `
         <article class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-l-4 ${accent} rounded-2xl p-4 shadow-xs space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2 flex-wrap">
+              ${liveBadge}
               <span class="text-[10px] font-extrabold uppercase tracking-wide px-2.5 py-0.5 rounded-full border ${tagStyle}">${tagLabel}</span>
               <span class="text-xs font-extrabold text-slate-900 dark:text-white">${esc(card.customer_name)}</span>
+              ${isLiveWa ? `<span class="text-[10px] font-mono text-slate-400">${esc(card.customer_phone)}</span>` : ""}
               <span class="text-[11px] text-slate-400">${fmtTime(card.created_at)}</span>
             </div>
             <div class="flex items-center gap-1.5">
@@ -1338,6 +1443,9 @@
               ${aiTag}
             </div>
           </div>
+
+          ${sendErrorBox}
+          ${stockWarnBox}
 
           <div class="bg-slate-50 dark:bg-slate-950/70 border border-slate-200/70 dark:border-slate-800 rounded-xl px-3.5 py-2.5">
             <div class="text-xs font-bold text-slate-800 dark:text-slate-100">${esc(a.owner_summary)}</div>
@@ -1368,7 +1476,7 @@
               <label for="draft-${esc(card.action_id)}" class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">${isPending ? "Editable WhatsApp Draft (Roman Urdu / اردو)" : "Final Sent Message"}</label>
               ${a.base_value_pkr > 0 ? `<span class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">Order: ${fmtPKR(a.base_value_pkr)}${a.upsell_lift_pkr > 0 ? ` + Upsell ${fmtPKR(a.upsell_lift_pkr)}` : ""}</span>` : ""}
             </div>
-            <textarea id="draft-${esc(card.action_id)}" rows="3" dir="auto" ${!isPending ? "readonly" : ""} class="w-full bg-slate-50 dark:bg-slate-950 focus:bg-white dark:focus:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-slate-100 leading-relaxed focus:outline-none">${esc(card.final_reply_sent || a.draft_reply_roman_urdu || "")}</textarea>
+            <textarea id="draft-${esc(card.action_id)}" rows="3" dir="auto" ${!isPending ? "readonly" : `oninput="draftCache['${esc(card.action_id)}'] = this.value"`} class="w-full bg-slate-50 dark:bg-slate-950 focus:bg-white dark:focus:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-slate-100 leading-relaxed focus:outline-none">${esc(draftValue)}</textarea>
           </div>
           ${footer}
         </article>
@@ -1716,8 +1824,8 @@
               <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Configure Deterministic Store Guardrails</h3>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Max Upsell Discount (%)</label>
-                  <input id="g-max-disc" type="number" min="0" max="50" value="${g.max_discount_pct}" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-sm font-bold text-slate-900 dark:text-white" />
+                  <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Max Upsell Discount (% — hard cap 15%)</label>
+                  <input id="g-max-disc" type="number" min="0" max="15" value="${Math.min(15, g.max_discount_pct)}" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2 text-sm font-bold text-slate-900 dark:text-white" />
                 </div>
                 <div>
                   <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">High COD Risk Cutoff (RTOs)</label>
@@ -1799,11 +1907,15 @@
       `;
     }
 
-    // Boot
+    // Boot + 3-second smart polling for incoming Live WhatsApp Action Cards
     syncThemeButton();
     currentRoute = resolveRoute(window.location.pathname);
     applyActivePage();
-    fetchState();
+    fetchState(false);
+    setInterval(() => fetchState(true), 3000);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) fetchState(true);
+    });
   </script>
 </body>
 </html>
