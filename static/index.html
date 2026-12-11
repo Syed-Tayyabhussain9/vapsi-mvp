@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vapsi — WhatsApp Operations, Revenue & Retention Co-Pilot</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .wa-bg {
+      background-color: #0b141a;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0);
+      background-size: 20px 20px;
+    }
+    .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    @keyframes pulseRing {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+      50% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+    }
+    .recording-pulse { animation: pulseRing 1.2s infinite; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 h-screen flex flex-col overflow-hidden">
+
+  <!-- TOP NAVIGATION & LIVE TELEMETRY HEADER -->
+  <header class="bg-slate-900/95 border-b border-slate-800 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shrink-0 z-20">
+    <!-- Left: Brand + Synthetic & AWS Badges -->
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-950/60 font-extrabold text-slate-950 text-lg">
+        V
+      </div>
+      <div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <h1 class="text-base font-extrabold tracking-tight text-white">Vapsi</h1>
+          <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+            SYNTHETIC DEMO DATA
+          </span>
+          <span id="aws-status-pill" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+            Checking AWS...
+          </span>
+        </div>
+        <p class="text-[11px] text-slate-400 leading-tight">
+          GlowPK Naturals • WhatsApp Revenue, Ops & Retention Co-Pilot
+        </p>
+      </div>
+    </div>
+
+    <!-- Center: Real-Time Business Impact Telemetry -->
+    <div class="flex items-center gap-2.5 flex-wrap">
+      <div class="bg-slate-950/90 border border-slate-800 rounded-lg px-3 py-1.5">
+        <div class="text-[10px] uppercase tracking-wider text-slate-400">Avg Handling Time</div>
+        <div class="flex items-baseline gap-1.5">
+          <span class="text-sm font-extrabold text-emerald-400">12s</span>
+          <span class="text-[10px] text-slate-500 line-through">4m</span>
+          <span id="kpi-time-saved" class="text-[10px] font-semibold text-emerald-300/90">(0.0m saved)</span>
+        </div>
+      </div>
+
+      <div class="bg-slate-950/90 border border-slate-800 rounded-lg px-3 py-1.5">
+        <div class="text-[10px] uppercase tracking-wider text-slate-400">AOV Lift Generated</div>
+        <div id="kpi-aov-lift" class="text-sm font-extrabold text-emerald-400">+Rs. 0</div>
+      </div>
+
+      <div class="bg-slate-950/90 border border-slate-800 rounded-lg px-3 py-1.5">
+        <div class="text-[10px] uppercase tracking-wider text-slate-400">Retention Recovered</div>
+        <div id="kpi-retention" class="text-sm font-extrabold text-sky-400">Rs. 0</div>
+      </div>
+
+      <div class="bg-slate-950/90 border border-slate-800 rounded-lg px-3 py-1.5">
+        <div class="text-[10px] uppercase tracking-wider text-slate-400">Orders / RTO Saved</div>
+        <div id="kpi-orders-rto" class="text-sm font-extrabold text-amber-300">0 • Rs. 0</div>
+      </div>
+    </div>
+
+    <!-- Right: Operational Action Buttons -->
+    <div class="flex items-center gap-2">
+      <button
+        id="btn-time-travel"
+        onclick="triggerTimeTravel()"
+        class="px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 text-xs font-semibold transition flex items-center gap-1.5"
+        title="Advance store clock by +30 days to generate replenishment nudges"
+      >
+        <span>⏩ Simulate +30 Days</span>
+        <span id="day-offset-badge" class="hidden px-1.5 py-0.2 rounded bg-sky-500/30 text-[10px] font-bold"></span>
+      </button>
+
+      <button
+        onclick="openDrawer('inventory')"
+        class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 text-xs font-semibold transition flex items-center gap-1.5"
+      >
+        <span>📦 Inventory & Dispatch</span>
+        <span id="dispatch-count-badge" class="px-1.5 py-0.2 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">0</span>
+      </button>
+
+      <button
+        onclick="resetDemo()"
+        class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-rose-950/60 border border-slate-800 hover:border-rose-700/50 text-slate-400 hover:text-rose-300 text-xs font-medium transition"
+        title="Reset demo state for rehearsals or judging"
+      >
+        ↺ Reset
+      </button>
+    </div>
+  </header>
+
+  <!-- TOAST NOTIFICATION BANNER -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- MAIN SPLIT-SCREEN WORKSPACE (40% WhatsApp Simulator | 60% JIT Approval Console) -->
+  <main class="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
+
+    <!-- LEFT PANE (40%): WHATSAPP LIVE SIMULATOR -->
+    <section class="w-full lg:w-[40%] border-b lg:border-b-0 lg:border-r border-slate-800 flex flex-col min-h-0 bg-slate-950">
+      <!-- Phone Header + Customer Selector -->
+      <div class="bg-[#111b21] border-b border-slate-800 px-3.5 py-2.5 shrink-0">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">WhatsApp Live Simulator</span>
+          </div>
+          <span class="text-[10px] text-slate-400 bg-slate-800/80 px-2 py-0.5 rounded">Unscripted Roman Urdu / اردو / Voice</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <select
+            id="customer-select"
+            onchange="onSelectCustomer(this.value)"
+            class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white focus:outline-none focus:border-emerald-500"
+          ></select>
+          <span id="customer-risk-badge" class="text-[10px] font-bold uppercase px-2 py-1 rounded-md border"></span>
+        </div>
+
+        <div id="customer-meta-bar" class="mt-1.5 text-[11px] text-slate-400 flex flex-wrap items-center gap-x-3 gap-y-0.5"></div>
+      </div>
+
+      <!-- Quick-Fire Scenario Chips -->
+      <div class="bg-slate-900/70 border-b border-slate-800 px-3 py-2 shrink-0">
+        <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Quick-Fire Demo Scenarios (or type anything below)</div>
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="fireScenario('upsell')" class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 font-medium transition">
+            1. Serum Upsell (ISB)
+          </button>
+          <button onclick="fireScenario('inquiry')" class="text-[11px] px-2.5 py-1 rounded-full bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 font-medium transition">
+            2. Sunblock Inquiry (LHR)
+          </button>
+          <button onclick="fireScenario('highrisk')" class="text-[11px] px-2.5 py-1 rounded-full bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 font-medium transition">
+            3. High COD Risk (Kamran)
+          </button>
+          <button onclick="fireScenario('complaint')" class="text-[11px] px-2.5 py-1 rounded-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 font-medium transition">
+            4. Parcel Complaint
+          </button>
+          <button onclick="fireScenario('urduvoice')" class="text-[11px] px-2.5 py-1 rounded-full bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 text-purple-300 font-medium transition">
+            5. 🎙️ Urdu Voice Note
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Chat Log -->
+      <div id="chat-log" class="flex-1 overflow-y-auto wa-bg p-3.5 space-y-2.5 scrollbar-thin"></div>
+
+      <!-- Interactive Input Bar + Voice Mic -->
+      <div class="bg-[#111b21] border-t border-slate-800 p-2.5 shrink-0">
+        <div class="flex items-center justify-between mb-1.5 px-0.5">
+          <span id="mic-status" class="text-[10px] text-slate-400">Type Roman Urdu, Urdu (اردو), English, or click 🎤 to speak</span>
+          <button
+            id="voice-lang-btn"
+            onclick="toggleVoiceLang()"
+            class="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700"
+            title="Switch microphone speech recognition language"
+          >
+            Mic Lang: ur-PK
+          </button>
+        </div>
+        <form onsubmit="handleChatSubmit(event)" class="flex items-center gap-2">
+          <button
+            type="button"
+            id="btn-mic"
+            onclick="toggleVoiceRecording()"
+            class="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-base transition shrink-0"
+            title="Speak a live WhatsApp voice note"
+          >
+            🎤
+          </button>
+          <input
+            id="chat-input"
+            type="text"
+            dir="auto"
+            autocomplete="off"
+            placeholder="e.g. bhai 1 vitamin c serum bhej dein f-10 islamabad..."
+            class="flex-1 bg-slate-900 border border-slate-700 rounded-full px-4 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+          />
+          <button
+            type="submit"
+            id="btn-send"
+            class="px-4 h-9 rounded-full bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-slate-950 font-bold text-xs transition shrink-0"
+          >
+            Send
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- RIGHT PANE (60%): OWNER JUST-IN-TIME APPROVAL CONSOLE -->
+    <section class="w-full lg:w-[60%] flex flex-col min-h-0 bg-slate-950">
+      <!-- Console Header + Queue Filter Tabs -->
+      <div class="bg-slate-900/70 border-b border-slate-800 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div>
+          <h2 class="text-sm font-bold text-white flex items-center gap-2">
+            <span>Owner JIT Approval Console</span>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              Rule 3: Human-in-the-Loop Enforced
+            </span>
+          </h2>
+          <p class="text-[11px] text-slate-400">
+            Zero messages are sent and zero stock changes until you review and click Approve.
+          </p>
+        </div>
+
+        <div class="flex items-center bg-slate-950 p-1 rounded-lg border border-slate-800 text-xs font-semibold">
+          <button id="tab-pending" onclick="setConsoleTab('pending')" class="px-3 py-1 rounded-md bg-emerald-500/20 text-emerald-300 transition">
+            Pending (<span id="count-pending">0</span>)
+          </button>
+          <button id="tab-resolved" onclick="setConsoleTab('resolved')" class="px-3 py-1 rounded-md text-slate-400 hover:text-white transition">
+            Resolved (<span id="count-resolved">0</span>)
+          </button>
+          <button id="tab-audit" onclick="setConsoleTab('audit')" class="px-3 py-1 rounded-md text-slate-400 hover:text-white transition">
+            Audit Log (<span id="count-audit">0</span>)
+          </button>
+        </div>
+      </div>
+
+      <!-- Cards / Audit List Container -->
+      <div id="console-body" class="flex-1 overflow-y-auto p-4 space-y-3.5 scrollbar-thin"></div>
+    </section>
+  </main>
+
+  <!-- SLIDE-OVER DRAWER: INVENTORY, LIVE GUARDRAILS & COD DISPATCH -->
+  <div id="drawer-backdrop" onclick="closeDrawer()" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-40 hidden"></div>
+  <aside id="side-drawer" class="fixed top-0 right-0 h-full w-full max-w-xl bg-slate-900 border-l border-slate-800 z-50 transform translate-x-full transition-transform duration-200 flex flex-col shadow-2xl">
+    <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between">
+      <div>
+        <h3 class="text-sm font-bold text-white">GlowPK Naturals — Store Operations</h3>
+        <p class="text-[11px] text-slate-400">SYNTHETIC DEMO DATA • Real-Time Inventory, AI Guardrails & COD Dispatch</p>
+      </div>
+      <button onclick="closeDrawer()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm">✕</button>
+    </div>
+
+    <div class="px-5 pt-3 border-b border-slate-800 flex gap-4 text-xs font-semibold">
+      <button id="dtab-inventory" onclick="setDrawerTab('inventory')" class="pb-2.5 border-b-2 border-emerald-400 text-emerald-300">
+        Inventory (8 SKUs)
+      </button>
+      <button id="dtab-guardrails" onclick="setDrawerTab('guardrails')" class="pb-2.5 border-b-2 border-transparent text-slate-400 hover:text-white">
+        Live AI Guardrails
+      </button>
+      <button id="dtab-dispatch" onclick="setDrawerTab('dispatch')" class="pb-2.5 border-b-2 border-transparent text-slate-400 hover:text-white">
+        COD Dispatch (<span id="drawer-dispatch-count">0</span>)
+      </button>
+    </div>
+
+    <div id="drawer-content" class="flex-1 overflow-y-auto p-5 scrollbar-thin"></div>
+  </aside>
+
+  <script>
+    // =========================================================================
+    // Application State
+    // =========================================================================
+    let appState = null;
+    let selectedCustomerId = "CUST-01";
+    let activeConsoleTab = "pending";
+    let activeDrawerTab = "inventory";
+    let isBusy = false;
+    let recognition = null;
+    let isRecording = false;
+    let voiceLang = "ur-PK";
+    let pendingVoiceFlag = false;
+
+    const SCENARIOS = {
+      upsell: {
+        customerId: "CUST-01",
+        text: "bhai 1 vitamin c serum bhej dein f-10 islamabad, cod ho jayegi?",
+        isVoice: false,
+      },
+      inquiry: {
+        customerId: "CUST-04",
+        text: "lahore delivery charges kitne hain? 2 sunblock chahiye",
+        isVoice: false,
+      },
+      highrisk: {
+        customerId: "CUST-03",
+        text: "3 hair oil bhej dein karachi jaldi",
+        isVoice: false,
+      },
+      complaint: {
+        customerId: "CUST-06",
+        text: "mera parcel 4 din se nahi aya kya scene hai",
+        isVoice: false,
+      },
+      urduvoice: {
+        customerId: "CUST-05",
+        text: "السلام علیکم بھائی، مجھے ایک روزمیری ہیر آئل پشاور بھیج دیں COD پر",
+        isVoice: true,
+      },
+    };
+
+    // =========================================================================
+    // Utilities
+    // =========================================================================
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function fmtPKR(n) {
+      return "Rs. " + Number(n || 0).toLocaleString("en-PK");
+    }
+
+    function fmtTime(iso) {
+      if (!iso) return "";
+      try {
+        return new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      } catch {
+        return "";
+      }
+    }
+
+    function showToast(message, type = "emerald") {
+      const colors = {
+        emerald: "bg-emerald-950/95 border-emerald-500/50 text-emerald-200",
+        amber: "bg-amber-950/95 border-amber-500/50 text-amber-200",
+        rose: "bg-rose-950/95 border-rose-500/50 text-rose-200",
+        sky: "bg-sky-950/95 border-sky-500/50 text-sky-200",
+      };
+      const container = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-xl text-xs font-semibold max-w-md transition ${colors[type] || colors.emerald}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        setTimeout(() => el.remove(), 250);
+      }, 3600);
+    }
+
+    // =========================================================================
+    // API Calls
+    // =========================================================================
+    async function fetchState() {
+      try {
+        const res = await fetch("/api/state");
+        if (!res.ok) throw new Error("Failed to load operational state");
+        appState = await res.json();
+        renderAll();
+      } catch (err) {
+        showToast("Error loading state: " + err.message, "rose");
+      }
+    }
+
+    async function sendCustomerMessage(customerId, message, isVoice = false) {
+      if (isBusy || !message.trim()) return;
+      isBusy = true;
+      setSendingUI(true);
+      try {
+        const res = await fetch("/api/webhook/message", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            customer_id: customerId,
+            message: message.trim(),
+            is_voice: isVoice,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Failed to process message");
+        appState = data.state;
+        activeConsoleTab = "pending";
+        renderAll();
+
+        const flag = data.action?.analysis?.cod_risk_flag;
+        if (flag === "HIGH") {
+          showToast("HIGH COD RISK flagged! Action card held for human verification.", "rose");
+        } else {
+          const src = data.action?.ai_source === "aws_bedrock" ? "AWS Bedrock" : "Local Fallback";
+          showToast(`Action card drafted by ${src} — waiting for your approval.`, "emerald");
+        }
+      } catch (err) {
+        showToast(err.message, "rose");
+      } finally {
+        isBusy = false;
+        pendingVoiceFlag = false;
+        setSendingUI(false);
+      }
+    }
+
+    async function approveCard(actionId) {
+      if (isBusy) return;
+      const textarea = document.getElementById(`draft-${actionId}`);
+      const verifyBox = document.getElementById(`verify-${actionId}`);
+      const phoneVerified = verifyBox ? verifyBox.checked : false;
+
+      isBusy = true;
+      try {
+        const res = await fetch(`/api/actions/${encodeURIComponent(actionId)}/approve`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            edited_reply: textarea ? textarea.value : null,
+            include_upsell: true,
+            phone_verified: phoneVerified,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Approval failed");
+        appState = data.state;
+        if (data.action?.customer_id) {
+          selectedCustomerId = data.action.customer_id;
+        }
+        renderAll();
+
+        if (data.triggered_restock_card) {
+          showToast("Approved & sent! Low stock detected — Supplier Restock card queued.", "amber");
+        } else {
+          showToast("Approved! WhatsApp reply sent & inventory/KPIs updated.", "emerald");
+        }
+      } catch (err) {
+        showToast(err.message, "rose");
+      } finally {
+        isBusy = false;
+      }
+    }
+
+    async function rejectCard(actionId) {
+      if (isBusy) return;
+      isBusy = true;
+      try {
+        const res = await fetch(`/api/actions/${encodeURIComponent(actionId)}/reject`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ reason: "Held by merchant for manual verification" }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Hold failed");
+        appState = data.state;
+        renderAll();
+        showToast("Card HELD — zero message dispatched & zero inventory touched.", "amber");
+      } catch (err) {
+        showToast(err.message, "rose");
+      } finally {
+        isBusy = false;
+      }
+    }
+
+    async function triggerTimeTravel() {
+      if (isBusy) return;
+      isBusy = true;
+      const btn = document.getElementById("btn-time-travel");
+      btn.disabled = true;
+      btn.classList.add("opacity-60");
+      try {
+        const res = await fetch("/api/demo/time-travel", { method: "POST" });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Time-travel failed");
+        appState = data.state;
+        activeConsoleTab = "pending";
+        renderAll();
+        showToast(
+          `Fast-forwarded +30 Days (Total +${data.simulated_day_offset}d): ${data.cards_generated} retention nudge card(s) queued!`,
+          "sky"
+        );
+      } catch (err) {
+        showToast(err.message, "rose");
+      } finally {
+        isBusy = false;
+        btn.disabled = false;
+        btn.classList.remove("opacity-60");
+      }
+    }
+
+    async function saveGuardrails(event) {
+      event.preventDefault();
+      const payload = {
+        max_discount_pct: Number(document.getElementById("g-max-disc").value),
+        cod_risk_threshold: Number(document.getElementById("g-cod-cutoff").value),
+        free_shipping_threshold_pkr: Number(document.getElementById("g-free-ship").value),
+        low_stock_threshold: Number(document.getElementById("g-low-stock").value),
+      };
+      try {
+        const res = await fetch("/api/guardrails", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Failed to update guardrails");
+        appState = data.state;
+        renderAll();
+        showToast("Live AI Guardrails saved & injected into Amazon Bedrock!", "emerald");
+      } catch (err) {
+        showToast(err.message, "rose");
+      }
+    }
+
+    async function resetDemo() {
+      if (!confirm("Reset synthetic store inventory, chats, cards, and KPIs back to fresh demo state?")) return;
+      try {
+        const res = await fetch("/api/demo/reset", { method: "POST" });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Reset failed");
+        appState = data.state;
+        selectedCustomerId = "CUST-01";
+        activeConsoleTab = "pending";
+        renderAll();
+        showToast("Demo reset cleanly — ready for presentation!", "sky");
+      } catch (err) {
+        showToast(err.message, "rose");
+      }
+    }
+
+    // =========================================================================
+    // Event Handlers & Voice Recognition
+    // =========================================================================
+    function onSelectCustomer(cid) {
+      selectedCustomerId = cid;
+      renderWhatsAppPane();
+    }
+
+    function fireScenario(key) {
+      const sc = SCENARIOS[key];
+      if (!sc) return;
+      selectedCustomerId = sc.customerId;
+      renderWhatsAppPane();
+      sendCustomerMessage(sc.customerId, sc.text, sc.isVoice);
+    }
+
+    function handleChatSubmit(event) {
+      event.preventDefault();
+      const input = document.getElementById("chat-input");
+      const msg = input.value.trim();
+      if (!msg) return;
+      input.value = "";
+      sendCustomerMessage(selectedCustomerId, msg, pendingVoiceFlag);
+    }
+
+    function setSendingUI(loading) {
+      const btn = document.getElementById("btn-send");
+      const input = document.getElementById("chat-input");
+      btn.disabled = loading;
+      input.disabled = loading;
+      btn.textContent = loading ? "AI..." : "Send";
+    }
+
+    function toggleVoiceLang() {
+      voiceLang = voiceLang === "ur-PK" ? "en-US" : "ur-PK";
+      document.getElementById("voice-lang-btn").textContent = `Mic Lang: ${voiceLang}`;
+    }
+
+    function toggleVoiceRecording() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        showToast("Live mic requires Chrome/Edge. Use Chip 5 (Urdu Voice Note) for simulated voice input!", "amber");
+        return;
+      }
+      if (isRecording && recognition) {
+        recognition.stop();
+        return;
+      }
+      recognition = new SpeechRecognition();
+      recognition.lang = voiceLang;
+      recognition.interimResults = true;
+      recognition.continuous = false;
+
+      const micBtn = document.getElementById("btn-mic");
+      const micStatus = document.getElementById("mic-status");
+      const input = document.getElementById("chat-input");
+
+      recognition.onstart = () => {
+        isRecording = true;
+        pendingVoiceFlag = true;
+        micBtn.classList.add("bg-rose-600", "border-rose-400", "recording-pulse");
+        micStatus.textContent = `🎙️ Listening (${voiceLang})... speak now!`;
+        micStatus.className = "text-[10px] font-semibold text-rose-400";
+      };
+
+      recognition.onresult = (event) => {
+        let transcript = "";
+        for (let i = 0; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+        input.value = transcript;
+      };
+
+      recognition.onerror = (event) => {
+        showToast("Voice input error: " + event.error + " (You can also use Chip 5)", "amber");
+      };
+
+      recognition.onend = () => {
+        isRecording = false;
+        micBtn.classList.remove("bg-rose-600", "border-rose-400", "recording-pulse");
+        micStatus.textContent = "Type Roman Urdu, Urdu (اردو), English, or click 🎤 to speak";
+        micStatus.className = "text-[10px] text-slate-400";
+        if (input.value.trim()) {
+          const msg = input.value.trim();
+          input.value = "";
+          sendCustomerMessage(selectedCustomerId, msg, true);
+        }
+      };
+
+      recognition.start();
+    }
+
+    function toggleHighRiskButton(actionId) {
+      const box = document.getElementById(`verify-${actionId}`);
+      const btn = document.getElementById(`approve-btn-${actionId}`);
+      if (!box || !btn) return;
+      btn.disabled = !box.checked;
+    }
+
+    function setConsoleTab(tab) {
+      activeConsoleTab = tab;
+      renderConsolePane();
+    }
+
+    function openDrawer(tab = "inventory") {
+      activeDrawerTab = tab;
+      document.getElementById("drawer-backdrop").classList.remove("hidden");
+      document.getElementById("side-drawer").classList.remove("translate-x-full");
+      renderDrawer();
+    }
+
+    function closeDrawer() {
+      document.getElementById("drawer-backdrop").classList.add("hidden");
+      document.getElementById("side-drawer").classList.add("translate-x-full");
+    }
+
+    function setDrawerTab(tab) {
+      activeDrawerTab = tab;
+      renderDrawer();
+    }
+
+    function exportDispatchCSV() {
+      const rows = appState?.dispatch_orders || [];
+      if (!rows.length) {
+        showToast("No confirmed COD orders to export yet.", "amber");
+        return;
+      }
+      const headers = ["DispatchID", "CustomerName", "Phone", "City", "SKU", "Product", "Qty", "UpsellAdded", "ShippingPKR", "TotalCOD_PKR", "RiskFlag"];
+      const csvLines = [headers.join(",")];
+      for (const r of rows) {
+        csvLines.push([
+          r.dispatch_id,
+          `"${r.customer_name}"`,
+          r.customer_phone,
+          `"${r.city}"`,
+          r.sku,
+          `"${r.product_name}"`,
+          r.quantity,
+          r.upsell_added ? "YES" : "NO",
+          r.shipping_pkr,
+          r.cod_amount_pkr,
+          r.risk_flag,
+        ].join(","));
+      }
+      const blob = new Blob([csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "vapsi_cod_dispatch_sheet.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Exported COD Dispatch CSV for TCS / Leopards / PostEx!", "emerald");
+    }
+
+    function copyDispatchText() {
+      const rows = appState?.dispatch_orders || [];
+      if (!rows.length) return showToast("No confirmed COD orders yet.", "amber");
+      const text = rows.map(r =>
+        `${r.dispatch_id} | ${r.customer_name} (${r.customer_phone}) | ${r.city} | ${r.quantity}x ${r.product_name} | COD: Rs. ${r.cod_amount_pkr}`
+      ).join("\n");
+      navigator.clipboard.writeText(text).then(
+        () => showToast("Copied COD Dispatch sheet to clipboard!", "emerald"),
+        () => showToast("Copy failed — use Export CSV instead.", "amber")
+      );
+    }
+
+    // =========================================================================
+    // Renderers
+    // =========================================================================
+    function renderAll() {
+      if (!appState) return;
+      renderHeader();
+      renderWhatsAppPane();
+      renderConsolePane();
+      if (!document.getElementById("side-drawer").classList.contains("translate-x-full")) {
+        renderDrawer();
+      }
+    }
+
+    function renderHeader() {
+      const m = appState.metrics;
+      const aws = appState.aws_status;
+
+      document.getElementById("kpi-time-saved").textContent = `(${Number(m.time_saved_minutes || 0).toFixed(1)}m saved)`;
+      document.getElementById("kpi-aov-lift").textContent = `+${fmtPKR(m.aov_lift_pkr)}`;
+      document.getElementById("kpi-retention").textContent = fmtPKR(m.retention_revenue_pkr);
+      document.getElementById("kpi-orders-rto").textContent = `${m.orders_processed} • ${fmtPKR(m.rto_fees_saved_pkr)}`;
+
+      const dayBadge = document.getElementById("day-offset-badge");
+      if (m.simulated_day_offset > 0) {
+        dayBadge.textContent = `+${m.simulated_day_offset}d`;
+        dayBadge.classList.remove("hidden");
+      } else {
+        dayBadge.classList.add("hidden");
+      }
+
+      const dCount = (appState.dispatch_orders || []).length;
+      document.getElementById("dispatch-count-badge").textContent = dCount;
+      document.getElementById("drawer-dispatch-count").textContent = dCount;
+
+      const pill = document.getElementById("aws-status-pill");
+      const liveDDB = aws.storage_mode === "dynamodb";
+      const liveBedrock = aws.ai_mode === "aws_bedrock";
+      if (liveDDB && liveBedrock) {
+        pill.textContent = "AWS BEDROCK + DYNAMODB LIVE";
+        pill.className = "text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+        pill.title = `Region: ${aws.region} | Model: ${aws.model_id} | Table: ${aws.table_name}`;
+      } else if (liveDDB || liveBedrock) {
+        pill.textContent = `AWS PARTIAL (${liveBedrock ? "Bedrock" : "Fallback"} + ${liveDDB ? "DynamoDB" : "Local"})`;
+        pill.className = "text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/40";
+        pill.title = aws.last_aws_error || "Partial AWS mode";
+      } else {
+        pill.textContent = "LOCAL RESILIENCE FALLBACK";
+        pill.className = "text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/40";
+        pill.title = aws.last_aws_error || "Add AWS credentials in .env to enable live Amazon Bedrock + DynamoDB";
+      }
+    }
+
+    function renderWhatsAppPane() {
+      const select = document.getElementById("customer-select");
+      const customers = appState.customers || [];
+      select.innerHTML = customers.map(c => {
+        const riskTag = c.rto_returns >= appState.guardrails.cod_risk_threshold ? " ⚠️ HIGH RISK" : (c.tier === "VIP" ? " ★ VIP" : "");
+        return `<option value="${esc(c.customer_id)}" ${c.customer_id === selectedCustomerId ? "selected" : ""}>${esc(c.name)} — ${esc(c.city)}${riskTag} [SYNTHETIC]</option>`;
+      }).join("");
+
+      const activeCustomer = customers.find(c => c.customer_id === selectedCustomerId) || customers[0];
+      if (!activeCustomer) return;
+
+      const cutoff = appState.guardrails.cod_risk_threshold;
+      const riskLevel = activeCustomer.rto_returns >= cutoff ? "HIGH" : (activeCustomer.rto_returns >= 1 ? "MEDIUM" : "LOW");
+      const riskBadge = document.getElementById("customer-risk-badge");
+      if (riskLevel === "HIGH") {
+        riskBadge.textContent = `HIGH RISK (${activeCustomer.rto_returns} RTO)`;
+        riskBadge.className = "text-[10px] font-bold uppercase px-2 py-1 rounded-md border bg-rose-500/20 text-rose-300 border-rose-500/40 shrink-0";
+      } else if (riskLevel === "MEDIUM") {
+        riskBadge.textContent = `MED RISK (${activeCustomer.rto_returns} RTO)`;
+        riskBadge.className = "text-[10px] font-bold uppercase px-2 py-1 rounded-md border bg-amber-500/20 text-amber-300 border-amber-500/40 shrink-0";
+      } else {
+        riskBadge.textContent = `LOW RISK`;
+        riskBadge.className = "text-[10px] font-bold uppercase px-2 py-1 rounded-md border bg-emerald-500/15 text-emerald-300 border-emerald-500/30 shrink-0";
+      }
+
+      const lastSkuObj = appState.catalog.find(s => s.sku === activeCustomer.last_purchased_sku);
+      const lastOrderInfo = lastSkuObj
+        ? `Last: ${lastSkuObj.name} (${activeCustomer.days_since_last_order + appState.metrics.simulated_day_offset}d ago)`
+        : "New Buyer (0 orders)";
+
+      document.getElementById("customer-meta-bar").innerHTML = `
+        <span>📞 ${esc(activeCustomer.phone)}</span>
+        <span>•</span>
+        <span>✅ ${activeCustomer.completed_orders} delivered / ❌ ${activeCustomer.rto_returns} RTO</span>
+        <span>•</span>
+        <span>${esc(lastOrderInfo)}</span>
+      `;
+
+      const chatLog = document.getElementById("chat-log");
+      const messages = appState.chats[activeCustomer.customer_id] || [];
+      chatLog.innerHTML = messages.map(m => {
+        if (m.sender === "system") {
+          return `
+            <div class="flex justify-center">
+              <span class="text-[10px] bg-slate-800/90 text-slate-300 px-3 py-1 rounded-full border border-slate-700/70">
+                ${esc(m.text)}
+              </span>
+            </div>
+          `;
+        }
+        const isMerchant = m.sender === "merchant";
+        const voiceBadge = m.is_voice
+          ? `<div class="flex items-center gap-1.5 mb-1 text-[10px] font-semibold text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full w-fit">🎙️ Voice Note Transcript</div>`
+          : "";
+        return `
+          <div class="flex ${isMerchant ? "justify-end" : "justify-start"}">
+            <div class="max-w-[85%] rounded-2xl px-3.5 py-2 shadow-md ${
+              isMerchant
+                ? "bg-[#005c4b] text-emerald-50 rounded-tr-sm border border-emerald-700/40"
+                : "bg-[#202c33] text-slate-100 rounded-tl-sm border border-slate-700/60"
+            }">
+              ${voiceBadge}
+              <p dir="auto" class="text-xs leading-relaxed whitespace-pre-wrap">${esc(m.text)}</p>
+              <div class="mt-1 flex items-center justify-end gap-1 text-[9px] ${isMerchant ? "text-emerald-200/70" : "text-slate-400"}">
+                <span>${fmtTime(m.timestamp)}</span>
+                ${isMerchant ? "<span>✓✓ Approved</span>" : ""}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      chatLog.scrollTop = chatLog.scrollHeight;
+    }
+
+    function renderConsolePane() {
+      const actions = appState.actions || [];
+      const pending = actions.filter(a => a.status === "PENDING_APPROVAL");
+      const resolved = actions.filter(a => a.status !== "PENDING_APPROVAL");
+      const audits = appState.audit_log || [];
+
+      document.getElementById("count-pending").textContent = pending.length;
+      document.getElementById("count-resolved").textContent = resolved.length;
+      document.getElementById("count-audit").textContent = audits.length;
+
+      // Update tab button styles
+      ["pending", "resolved", "audit"].forEach(t => {
+        const el = document.getElementById(`tab-${t}`);
+        el.className = t === activeConsoleTab
+          ? "px-3 py-1 rounded-md bg-emerald-500/20 text-emerald-300 transition"
+          : "px-3 py-1 rounded-md text-slate-400 hover:text-white transition";
+      });
+
+      const body = document.getElementById("console-body");
+
+      if (activeConsoleTab === "audit") {
+        if (!audits.length) {
+          body.innerHTML = `<div class="text-center py-14 text-slate-500 text-xs">No human approval actions recorded yet. Approve or hold a card to populate the Rule 3 audit trail.</div>`;
+          return;
+        }
+        body.innerHTML = audits.map(entry => {
+          const badgeColor = entry.decision.includes("HELD")
+            ? "bg-amber-500/20 text-amber-300 border-amber-500/40"
+            : entry.decision === "UPDATED"
+            ? "bg-sky-500/20 text-sky-300 border-sky-500/40"
+            : "bg-emerald-500/20 text-emerald-300 border-emerald-500/40";
+          return `
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 flex items-start justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${badgeColor}">${esc(entry.decision)}</span>
+                  <span class="text-[11px] font-mono text-slate-400">${esc(entry.action_id)}</span>
+                  ${entry.edited_by_human ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-300">Edited by Owner</span>` : ""}
+                </div>
+                <p class="text-xs text-slate-200">${esc(entry.summary)}</p>
+              </div>
+              <span class="text-[10px] text-slate-500 shrink-0">${fmtTime(entry.timestamp)}</span>
+            </div>
+          `;
+        }).join("");
+        return;
+      }
+
+      const list = activeConsoleTab === "pending" ? pending : resolved;
+      if (!list.length) {
+        body.innerHTML = `
+          <div class="border border-dashed border-slate-800 rounded-2xl p-10 text-center">
+            <div class="text-2xl mb-2">${activeConsoleTab === "pending" ? "✨" : "📋"}</div>
+            <h3 class="text-sm font-bold text-slate-200 mb-1">
+              ${activeConsoleTab === "pending" ? "Action Queue Clear — Ready for Live Messages" : "No Resolved Cards Yet"}
+            </h3>
+            <p class="text-xs text-slate-400 max-w-md mx-auto">
+              ${activeConsoleTab === "pending"
+                ? "Click any Quick-Fire Scenario chip on the left WhatsApp simulator, type unscripted Roman Urdu / Urdu, speak via 🎤, or click 'Simulate +30 Days' to generate AI Action Cards."
+                : "Approved and held Action Cards will appear here with their final sent replies."}
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      body.innerHTML = list.map(renderActionCard).join("");
+    }
+
+    function renderActionCard(card) {
+      const a = card.analysis || {};
+      const skuObj = appState.catalog.find(s => s.sku === a.matched_sku);
+      const isPending = card.status === "PENDING_APPROVAL";
+      const isHighRisk = a.cod_risk_flag === "HIGH";
+      const isSupplier = card.card_type === "SUPPLIER_RESTOCK";
+      const isRetention = card.card_type === "RETENTION_NUDGE";
+      const isComplaint = a.intent === "COMPLAINT";
+
+      // Zone 1: Card Theme & Header Badge
+      let borderClass = "border-slate-800";
+      let headerBadgeClass = "bg-emerald-500/15 text-emerald-300 border-emerald-500/30";
+      let headerLabel = `${a.intent || "ORDER"}`;
+
+      if (isHighRisk) {
+        borderClass = "border-rose-500/50 shadow-lg shadow-rose-950/30";
+        headerBadgeClass = "bg-rose-500/20 text-rose-300 border-rose-500/40";
+        headerLabel = `⚠️ HIGH COD RISK • VERIFICATION REQUIRED`;
+      } else if (isSupplier) {
+        borderClass = "border-amber-500/50";
+        headerBadgeClass = "bg-amber-500/20 text-amber-300 border-amber-500/40";
+        headerLabel = `📦 LOW STOCK • SUPPLIER RESTOCK PO`;
+      } else if (isRetention) {
+        borderClass = "border-sky-500/45";
+        headerBadgeClass = "bg-sky-500/20 text-sky-300 border-sky-500/40";
+        headerLabel = `🔁 RETENTION DUE • +${fmtPKR(a.base_value_pkr)} RECOVERABLE`;
+      } else if (isComplaint) {
+        borderClass = "border-amber-500/40";
+        headerBadgeClass = "bg-amber-500/15 text-amber-300 border-amber-500/30";
+        headerLabel = `🛟 CUSTOMER SUPPORT • COMPLAINT`;
+      } else if (a.upsell_applied && a.upsell_lift_pkr > 0) {
+        borderClass = "border-emerald-500/40";
+        headerBadgeClass = "bg-emerald-500/20 text-emerald-300 border-emerald-500/40";
+        headerLabel = `✨ ${a.intent} • +${fmtPKR(a.upsell_lift_pkr)} UPSELL OPPORTUNITY`;
+      }
+
+      const aiPill = card.ai_source === "aws_bedrock"
+        ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-orange-500/15 text-orange-300 border border-orange-500/30">AWS Bedrock • ${Math.round((a.confidence_score || 0.92) * 100)}%</span>`
+        : `<span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">Local AI Engine • ${Math.round((a.confidence_score || 0.92) * 100)}%</span>`;
+
+      const statusBadge = !isPending
+        ? `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded ${card.status === "APPROVED" ? "bg-emerald-500/20 text-emerald-300" : "bg-slate-800 text-amber-300"}">${esc(card.status)}</span>`
+        : "";
+
+      // Zone 2: 4 Structured Metadata Chips
+      const productChip = skuObj
+        ? `${a.quantity}x ${skuObj.name} (${skuObj.sku})`
+        : (isComplaint ? "Order Support / Tracking" : "General Inquiry");
+
+      const stockChip = skuObj
+        ? `${skuObj.stock} in stock` + (skuObj.stock <= appState.guardrails.low_stock_threshold ? " (LOW!)" : "")
+        : "No stock impact";
+
+      const stockColor = skuObj && skuObj.stock <= appState.guardrails.low_stock_threshold
+        ? "text-amber-300"
+        : "text-emerald-300";
+
+      const riskColor = isHighRisk ? "text-rose-300" : (a.cod_risk_flag === "MEDIUM" ? "text-amber-300" : "text-emerald-300");
+
+      // Zone 4: HITL Controls
+      let actionBar = "";
+      if (isPending) {
+        const highRiskGate = isHighRisk ? `
+          <label class="flex items-center gap-2 mb-2.5 p-2.5 rounded-lg bg-rose-950/60 border border-rose-500/40 cursor-pointer">
+            <input
+              id="verify-${esc(card.action_id)}"
+              type="checkbox"
+              onchange="toggleHighRiskButton('${esc(card.action_id)}')"
+              class="w-4 h-4 accent-rose-500 rounded"
+            />
+            <span class="text-[11px] font-semibold text-rose-200">
+              Rule 3 Safety Gate: I have phone-verified ${esc(card.customer_name)} or confirmed JazzCash/EasyPaisa advance.
+            </span>
+          </label>
+        ` : "";
+
+        const approveLabel = isSupplier
+          ? `Approve Supplier PO (+${a.quantity} Units)`
+          : (isHighRisk ? "Verify & Send Confirmation" : "Approve & Send (WhatsApp)");
+
+        actionBar = `
+          <div class="pt-3 border-t border-slate-800/80">
+            ${highRiskGate}
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <button
+                  id="approve-btn-${esc(card.action_id)}"
+                  onclick="approveCard('${esc(card.action_id)}')"
+                  ${isHighRisk ? "disabled" : ""}
+                  class="px-4 py-2 rounded-lg font-bold text-xs transition ${
+                    isHighRisk
+                      ? "bg-amber-500 hover:bg-amber-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950"
+                      : "bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-md shadow-emerald-950/50"
+                  }"
+                >
+                  ✓ ${approveLabel}
+                </button>
+                <button
+                  onclick="rejectCard('${esc(card.action_id)}')"
+                  class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-rose-950/70 border border-slate-700 hover:border-rose-600/50 text-slate-200 hover:text-rose-200 font-semibold text-xs transition"
+                >
+                  ✕ Hold / Reject
+                </button>
+              </div>
+              <span class="text-[10px] text-slate-500">🛡️ Human approval required before dispatch (Rule 3)</span>
+            </div>
+          </div>
+        `;
+      } else {
+        actionBar = `
+          <div class="pt-2.5 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+            <span>${card.status === "APPROVED" ? "✅ Approved & executed by owner" : "⏸️ Held — no message sent, stock untouched"}</span>
+            <span>${fmtTime(card.approved_at || card.held_at)}</span>
+          </div>
+        `;
+      }
+
+      return `
+        <article class="bg-slate-900/95 border ${borderClass} rounded-2xl p-4 space-y-3">
+          <!-- Zone 1: Header -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full border ${headerBadgeClass}">
+                ${headerLabel}
+              </span>
+              <span class="text-xs font-bold text-white">${esc(card.customer_name)}</span>
+              <span class="text-[10px] text-slate-500">${fmtTime(card.created_at)}</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              ${card.is_voice ? `<span class="text-[10px] px-2 py-0.5 rounded bg-purple-500/15 text-purple-300 border border-purple-500/30">🎙️ Voice</span>` : ""}
+              ${aiPill}
+              ${statusBadge}
+            </div>
+          </div>
+
+          <!-- Owner 1-line summary + customer input quote -->
+          <div class="bg-slate-950/70 border border-slate-800/80 rounded-xl px-3 py-2 text-xs">
+            <div class="text-slate-200 font-semibold">${esc(a.owner_summary)}</div>
+            <div dir="auto" class="text-[11px] text-slate-400 mt-1 italic">"${esc(card.customer_message)}"</div>
+          </div>
+
+          <!-- Zone 2: 4 High-Density Entity Chips -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+            <div class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5">
+              <div class="text-[9px] uppercase tracking-wider text-slate-500">Product & Qty</div>
+              <div class="font-semibold text-slate-100 truncate" title="${esc(productChip)}">${esc(productChip)}</div>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5">
+              <div class="text-[9px] uppercase tracking-wider text-slate-500">Destination</div>
+              <div class="font-semibold text-slate-100 truncate">${esc(a.detected_city || "—")}</div>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5">
+              <div class="text-[9px] uppercase tracking-wider text-slate-500">Live Stock</div>
+              <div class="font-semibold ${stockColor}">${esc(stockChip)}</div>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5">
+              <div class="text-[9px] uppercase tracking-wider text-slate-500">COD Risk Profile</div>
+              <div class="font-semibold ${riskColor}" title="${esc(a.cod_risk_reason)}">${esc(a.cod_risk_flag || "LOW")} RISK</div>
+            </div>
+          </div>
+
+          <!-- Zone 3: Editable Draft Textarea -->
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="draft-${esc(card.action_id)}" class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                ${isPending ? "Editable Roman Urdu / Urdu Draft Reply (Review before sending)" : "Final Reply"}
+              </label>
+              ${a.base_value_pkr > 0 ? `<span class="text-[10px] font-semibold text-emerald-300">Base: ${fmtPKR(a.base_value_pkr)}${a.upsell_lift_pkr > 0 ? ` + Upsell: ${fmtPKR(a.upsell_lift_pkr)}` : ""}</span>` : ""}
+            </div>
+            <textarea
+              id="draft-${esc(card.action_id)}"
+              rows="3"
+              dir="auto"
+              ${!isPending ? "readonly" : ""}
+              class="w-full bg-slate-950 border border-slate-700/80 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-slate-100 leading-relaxed focus:outline-none ${!isPending ? "opacity-75" : ""}"
+            >${esc(card.final_reply_sent || a.draft_reply_roman_urdu || "")}</textarea>
+          </div>
+
+          <!-- Zone 4: HITL Action Bar -->
+          ${actionBar}
+        </article>
+      `;
+    }
+
+    function renderDrawer() {
+      ["inventory", "guardrails", "dispatch"].forEach(t => {
+        const el = document.getElementById(`dtab-${t}`);
+        el.className = t === activeDrawerTab
+          ? "pb-2.5 border-b-2 border-emerald-400 text-emerald-300"
+          : "pb-2.5 border-b-2 border-transparent text-slate-400 hover:text-white";
+      });
+
+      const content = document.getElementById("drawer-content");
+
+      if (activeDrawerTab === "inventory") {
+        const lowCut = appState.guardrails.low_stock_threshold;
+        content.innerHTML = `
+          <div class="space-y-2.5">
+            <div class="text-xs text-slate-400 mb-3">
+              Live DynamoDB / local inventory. Stock decrements automatically upon human order approval and triggers a Supplier Restock Card when stock reaches ≤ ${lowCut} units.
+            </div>
+            ${appState.catalog.map(s => {
+              const margin = s.price_pkr - s.cogs_pkr;
+              const stockClass = s.stock <= lowCut
+                ? "bg-amber-500/20 text-amber-300 border-amber-500/40"
+                : "bg-emerald-500/15 text-emerald-300 border-emerald-500/30";
+              return `
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <div class="flex items-center gap-2">
+                        <span class="text-[10px] font-mono text-slate-400">${esc(s.sku)}</span>
+                        <span class="text-xs font-bold text-white">${esc(s.name)}</span>
+                      </div>
+                      <div class="text-[11px] text-slate-400 mt-0.5">
+                        Price: <strong class="text-slate-200">${fmtPKR(s.price_pkr)}</strong> • COGS: ${fmtPKR(s.cogs_pkr)} • Margin: <span class="text-emerald-400">${fmtPKR(margin)}</span> • Cycle: ${s.replenishment_days}d
+                      </div>
+                    </div>
+                    <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg border shrink-0 ${stockClass}">
+                      ${s.stock} left
+                    </span>
+                  </div>
+                  <div class="mt-2 text-[11px] text-sky-300/90 bg-sky-500/10 border border-sky-500/20 rounded-lg px-2.5 py-1">
+                    💡 Upsell: ${esc(s.upsell_offer)}
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+        return;
+      }
+
+      if (activeDrawerTab === "guardrails") {
+        const g = appState.guardrails;
+        content.innerHTML = `
+          <form onsubmit="saveGuardrails(event)" class="space-y-4">
+            <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-200">
+              Changes here persist to DynamoDB and are injected <strong>live</strong> into Amazon Bedrock's system prompt on the very next customer message.
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-200 mb-1">Maximum Upsell Discount (%)</label>
+              <input id="g-max-disc" type="number" min="0" max="50" value="${g.max_discount_pct}" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white" />
+              <p class="text-[11px] text-slate-400 mt-1">Hard ceiling preventing AI from promising unauthorized discounts (default: 15%).</p>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-200 mb-1">High COD Risk Cutoff (Past RTO Returns)</label>
+              <input id="g-cod-cutoff" type="number" min="1" max="10" value="${g.cod_risk_threshold}" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white" />
+              <p class="text-[11px] text-slate-400 mt-1">Buyers with ≥ this many past COD refusals trigger the mandatory Rule 3 safety gate (default: 2).</p>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-200 mb-1">Free COD Shipping Threshold (PKR)</label>
+              <input id="g-free-ship" type="number" min="500" max="20000" step="100" value="${g.free_shipping_threshold_pkr}" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-200 mb-1">Low-Stock Supplier Alert Threshold (Units)</label>
+              <input id="g-low-stock" type="number" min="1" max="30" value="${g.low_stock_threshold}" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white" />
+              <p class="text-[11px] text-slate-400 mt-1">Auto-drafts a Supplier Restock PO card when SKU inventory drops to or below this level (default: 6).</p>
+            </div>
+
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">
+              Save Guardrails Live
+            </button>
+          </form>
+        `;
+        return;
+      }
+
+      // Tab 3: Ready-to-Ship COD Dispatch Log
+      const orders = appState.dispatch_orders || [];
+      content.innerHTML = `
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-xs text-slate-400">Approved orders ready for TCS / Leopards / PostEx dispatch.</p>
+            <div class="flex gap-1.5 shrink-0">
+              <button onclick="copyDispatchText()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200">📋 Copy</button>
+              <button onclick="exportDispatchCSV()" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-xs font-semibold text-emerald-300">⬇ Export CSV</button>
+            </div>
+          </div>
+          ${!orders.length ? `
+            <div class="border border-dashed border-slate-800 rounded-xl p-8 text-center text-xs text-slate-500">
+              No confirmed COD parcels yet. Approve an order card to generate a dispatch slip automatically!
+            </div>
+          ` : orders.map(o => `
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="font-mono font-bold text-emerald-400">${esc(o.dispatch_id)}</span>
+                <span class="font-extrabold text-white">COD: ${fmtPKR(o.cod_amount_pkr)}</span>
+              </div>
+              <div class="font-semibold text-slate-200">${esc(o.customer_name)} • ${esc(o.city)}</div>
+              <div class="text-slate-400">${esc(o.customer_phone)} • ${o.quantity}x ${esc(o.product_name)} (${esc(o.sku)})</div>
+              <div class="text-[10px] text-slate-500">Shipping: ${o.shipping_pkr === 0 ? "FREE" : fmtPKR(o.shipping_pkr)} • Upsell: ${o.upsell_added ? "Yes" : "No"}</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    // Boot
+    fetchState();
+  </script>
+</body>
+</html>

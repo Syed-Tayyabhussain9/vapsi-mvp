@@ -1,0 +1,19 @@
+# Environment & secrets (NEVER commit .env!)
+.env
+.env.local
+
+# Python virtual environment & caches
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local resilience cache
+local_state.json
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
